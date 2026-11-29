@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { BrowserRouter, MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { initData, IS_LOCAL } from './services/repositories'
+import { startSync } from './services/local/sync/syncEngine'
 import { ConfirmHost } from './views/components/confirm'
 import { AppLayout } from './views/layout/AppLayout'
 import { DashboardPage } from './views/pages/DashboardPage'
@@ -40,7 +41,7 @@ function DataGate({ children }: { children: ReactNode }) {
   const [state, setState] = useState<'loading' | 'ready' | { error: string }>('loading')
   const load = () => {
     setState('loading')
-    initData().then(() => setState('ready'), (e) => setState({ error: e instanceof Error ? e.message : String(e) }))
+    initData().then(() => { setState('ready'); if (IS_LOCAL) void startSync() }, (e) => setState({ error: e instanceof Error ? e.message : String(e) }))
   }
   useEffect(load, [])
   if (state === 'ready') return <>{children}</>

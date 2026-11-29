@@ -10,6 +10,7 @@ export interface Store {
   kind: 'claude' | 'device' | 'memory'
   label: string
   loadAll(): Promise<Record<string, Bucket>>
+  get(key: string): Promise<Bucket | null>
   put(key: string, value: Bucket): Promise<void>
   remove(key: string): Promise<void>
 }
@@ -28,7 +29,7 @@ interface DocSnap { id: string; data(): Record<string, unknown> | undefined }
 interface ClaudeDb {
   collection(path: string): {
     limit(n: number): { get(): Promise<{ docs: DocSnap[] }> }
-    doc(id: string): { set(d: Record<string, unknown>): Promise<void>; delete(): Promise<void> }
+    doc(id: string): { get(): Promise<DocSnap & { exists: boolean }>; set(d: Record<string, unknown>): Promise<void>; delete(): Promise<void> }
   }
 }
 interface ClaudeUser { id(): Promise<string | null> }
@@ -72,6 +73,10 @@ async function claudeStore(): Promise<Store | null> {
       for (const d of snap.docs) out[d.id] = structuredClone(d.data() ?? {}) as Bucket
       return out
     },
+    async get(key) {
+      const d = await col.doc(key).get()
+      return d.exists ? (structuredClone(d.data() ?? {}) as Bucket) : null
+    },
     put: (key, value) => enqueue(key, () => retry(() => col.doc(key).set(value))),
     remove: (key) => enqueue(key, () => retry(() => col.doc(key).delete())),
   }
@@ -100,6 +105,7 @@ function idbStore(): Promise<Store | null> {
           const [keys, values] = await Promise.all([tx('readonly', (s) => s.getAllKeys()), tx('readonly', (s) => s.getAll())])
           return Object.fromEntries(keys.map((k, i) => [String(k), values[i] as Bucket]))
         },
+        get: async (key) => ((await tx('readonly', (s) => s.get(key))) as Bucket | undefined) ?? null,
         put: async (key, value) => { await tx('readwrite', (s) => s.put(value, key)) },
         remove: async (key) => { await tx('readwrite', (s) => s.delete(key)) },
       })
@@ -113,6 +119,7 @@ function memoryStore(): Store {
     kind: 'memory',
     label: 'Mémoire temporaire — rien n’est conservé à la fermeture',
     loadAll: async () => Object.fromEntries(m),
+    get: async (k) => m.get(k) ?? null,
     put: async (k, v) => { m.set(k, v) },
     remove: async (k) => { m.delete(k) },
   }

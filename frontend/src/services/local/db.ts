@@ -23,11 +23,32 @@ const dirty = new Set<string>()
 let flushing: Promise<void> = Promise.resolve()
 
 export const S = () => state
+export const snapshot = (): State => JSON.parse(JSON.stringify(state))
 export const storeInfo = () => ({ kind: store?.kind ?? 'memory', label: store?.label ?? '' })
+/**
+ * Identifiant unique entre appareils (synchro) : horodatage × 100 + aléa, toujours croissant.
+ * Les anciens petits identifiants restent valides.
+ */
 export const newId = () => {
   dirty.add('meta')
-  return state.nextId++
+  const id = Math.max(state.nextId, Date.now() * 100 + Math.floor(Math.random() * 100))
+  state.nextId = id + 1
+  return id
 }
+
+// Notification après chaque écriture locale (utilisée par la synchro).
+const listeners = new Set<() => void>()
+export const onLocalChange = (fn: () => void) => { listeners.add(fn); return () => listeners.delete(fn) }
+
+/** Valeur annexe stockée à côté des données (ex. dernier état synchronisé). */
+export const getExtra = async <T,>(key: string): Promise<T | null> => {
+  if (!store) return null
+  return ((await store.get(key))?.value as T | undefined) ?? null
+}
+export const setExtra = async (key: string, value: unknown) => {
+  if (store) await store.put(key, { value: JSON.parse(JSON.stringify(value)) })
+}
+export const removeExtra = async (key: string) => { if (store) await store.remove(key) }
 
 export const monthKey = (prefix: 'workouts' | 'sleep', date: string) => `${prefix}-${date.slice(0, 7)}`
 export const touch = (...keys: string[]) => keys.forEach((k) => dirty.add(k))
@@ -50,8 +71,8 @@ function bucketFor(key: string): Bucket | null {
   return items.length ? { items } : null
 }
 
-/** Écrit les seaux modifiés (séquentiellement). */
-export function flush(): Promise<void> {
+/** Écrit les seaux modifiés. `silent` : n'avertit pas la synchro (écriture venant d'elle-même). */
+export function flush(silent = false): Promise<void> {
   const keys = [...dirty]
   dirty.clear()
   flushing = flushing.catch(() => undefined).then(async () => {
@@ -61,6 +82,7 @@ export function flush(): Promise<void> {
       if (b) await store.put(k, JSON.parse(JSON.stringify(b)))
       else await store.remove(k)
     }
+    if (keys.length && !silent) listeners.forEach((fn) => fn())
   })
   return flushing
 }
@@ -91,14 +113,14 @@ export async function initDb(seedExercises: () => Exercise[]) {
 }
 
 /** Remplace tout (import de sauvegarde, démo, remise à zéro). */
-export async function replaceAll(next: State) {
+export async function replaceAll(next: State, silent = false) {
   const oldKeys = new Set<string>()
   state.workouts.forEach((w) => oldKeys.add(monthKey('workouts', w.date)))
   state.sleep.forEach((s) => oldKeys.add(monthKey('sleep', s.date)))
   state = next
   oldKeys.forEach((k) => dirty.add(k))
   touchAll()
-  await flush()
+  await flush(silent)
 }
 
 export const exportState = () => JSON.stringify({ app: 'footprog', schema: SCHEMA_VERSION, exported_at: new Date().toISOString(), data: state }, null, 1)

@@ -57,6 +57,13 @@ Une fois ouverte une première fois, l'app fonctionne **hors ligne** (service wo
 | PWA / navigateur | IndexedDB de l'appareil (hors ligne) |
 | Rien de disponible | Mémoire (non conservé, signalé dans l'app) |
 
+**Synchronisation entre appareils (GitHub privé)** — onglet **Montre** → *Synchronisation entre appareils* :
+1. Crée un dépôt **privé** vide (ex. `SportTrack-data`).
+2. Crée un jeton *fine-grained* (Settings → Developer settings → Personal access tokens → Fine-grained) limité à ce dépôt, permission **Contents : Read and write**.
+3. Dans l'app, sur chaque appareil : compte, dépôt, jeton → *Connecter et synchroniser*.
+
+Les données sont dans `data.json` (même format que la sauvegarde). Synchro au démarrage, ~4 s après chaque modification, au retour du réseau, au retour au premier plan et toutes les 2 min. Fusion **à 3 voies** par enregistrement (`services/local/sync/merge.ts`) : les modifs faites sur des appareils différents s'additionnent ; une suppression ne l'emporte pas sur une modification ; même élément modifié des deux côtés → la version de l'appareil qui synchronise gagne (signalé). Écriture conditionnelle au `sha` : si un autre appareil a écrit entre-temps (409), on relit et on refusionne. Le jeton reste dans le navigateur (localStorage) ; un dépôt public est refusé. Non proposé dans la version claude.ai, déjà synchronisée par le compte Claude.
+
 Onglet **Montre** → *Mes données* : exporter, copier ou restaurer une sauvegarde JSON, charger la démo, tout effacer. En mode appareil, exporte une sauvegarde régulièrement : vider les données du navigateur efface tout.
 
 ## Modules (une couleur par module)

@@ -1,9 +1,10 @@
 import { Activity, BedDouble, CalendarDays, Dumbbell, Goal, HeartPulse, LayoutDashboard, LineChart, Watch } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { MODULES, type ModuleKey } from '../../models/catalog'
 import { dataRepository, IS_LOCAL } from '../../services/repositories'
 import { cssVars } from '../components/ui'
+import { syncLabel, useSyncStatus } from '../../viewmodels/useSyncViewModel'
 
 export const MODULE_ICON: Record<ModuleKey, (size?: number) => ReactNode> = {
   dashboard: (s = 18) => <LayoutDashboard size={s} />,
@@ -16,7 +17,27 @@ export const MODULE_ICON: Record<ModuleKey, (size?: number) => ReactNode> = {
   watch: (s = 18) => <Watch size={s} />,
 }
 
+/**
+ * Quand des données arrivent d'un autre appareil, on remonte l'écran courant pour que son
+ * ViewModel recharge. Si une fenêtre de saisie est ouverte, on attend qu'elle se ferme.
+ */
+function useRemountKey() {
+  const { dataVersion } = useSyncStatus()
+  const [shown, setShown] = useState(dataVersion)
+  useEffect(() => {
+    if (dataVersion === shown) return
+    const tryApply = () => { if (!document.querySelector('.modal-backdrop')) { setShown(dataVersion); return true } return false }
+    if (tryApply()) return
+    const t = setInterval(() => { if (tryApply()) clearInterval(t) }, 1000)
+    return () => clearInterval(t)
+  }, [dataVersion, shown])
+  return shown
+}
+
 export function AppLayout() {
+  const key = useRemountKey()
+  const sync = useSyncStatus()
+  const label = syncLabel(sync)
   return (
     <div className="app">
       <aside className="sidebar">
@@ -26,9 +47,9 @@ export function AppLayout() {
             <span className="dot">{MODULE_ICON[m.key]()}</span>{m.label}
           </NavLink>
         ))}
-        <div className="sidebar-foot">{IS_LOCAL ? dataRepository?.info().label : 'Serveur local (FastAPI + SQLite)'}</div>
+        <div className="sidebar-foot">{IS_LOCAL ? (sync.state === 'off' ? dataRepository?.info().label : <span className="storage-pill" style={cssVars({ '--c': label.color })}><i />{label.text}</span>) : 'Serveur local (FastAPI + SQLite)'}</div>
       </aside>
-      <main className="main"><Outlet /></main>
+      <main className="main" key={key}><Outlet /></main>
       <nav className="bottom-nav" aria-label="Navigation">
         {MODULES.map((m) => (
           <NavLink key={m.key} to={m.path} end={m.path === '/'} className={({ isActive }) => (isActive ? 'active' : '')} style={cssVars({ '--c': m.color })}>

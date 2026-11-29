@@ -49,7 +49,7 @@ export function SleepPage() {
                 <ResponsiveContainer>
                   <BarChart data={vm.chartData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                     <CartesianGrid {...gridProps} />
-                    <XAxis dataKey="label" {...axisProps} interval={6} />
+                    <XAxis dataKey="label" {...axisProps} interval={vm.tickInterval} />
                     <YAxis {...axisProps} domain={[0, 10]} ticks={[0, 2, 4, 6, 8, 10]} />
                     <ReferenceLine y={SLEEP_TARGET_H} stroke="#e8edf5" strokeOpacity={0.5} strokeDasharray="4 4" />
                     <Tooltip content={<ChartTooltip format={(v) => fmtMinutes(v * 60)} extra={(p) => p.quality ? <div className="tt-row"><span>Qualité</span><b>{String(p.quality)}/5</b></div> : null} />} cursor={{ fill: '#ffffff08' }} />
@@ -66,7 +66,7 @@ export function SleepPage() {
                   <ResponsiveContainer>
                     <BarChart data={vm.chartData} margin={{ top: 8, right: 8, left: -10, bottom: 0 }}>
                       <CartesianGrid {...gridProps} />
-                      <XAxis dataKey="label" {...axisProps} interval={6} />
+                      <XAxis dataKey="label" {...axisProps} interval={vm.tickInterval} />
                       <YAxis {...axisProps} />
                       <Tooltip content={<ChartTooltip format={(v) => `${v} min`} />} cursor={{ fill: '#ffffff08' }} />
                       {STAGES.map((st, i) => <Bar key={st.key} dataKey={st.key} name={st.label} stackId="s" fill={st.color} stroke="#141a24" strokeWidth={1} radius={i === STAGES.length - 1 ? [4, 4, 0, 0] : 0} />)}
@@ -84,14 +84,14 @@ export function SleepPage() {
             <div className="grid g-2 mt">
               <Card title="Variabilité cardiaque (VFC)" sub="ms · plus haut = généralement mieux récupéré">
                 <div className="chart-box sm"><ResponsiveContainer><LineChart data={vm.chartData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                  <CartesianGrid {...gridProps} /><XAxis dataKey="label" {...axisProps} interval={6} /><YAxis {...axisProps} domain={['auto', 'auto']} />
+                  <CartesianGrid {...gridProps} /><XAxis dataKey="label" {...axisProps} interval={vm.tickInterval} /><YAxis {...axisProps} domain={['auto', 'auto']} />
                   <Tooltip content={<ChartTooltip format={(v) => `${v} ms`} />} />
                   <Line dataKey="hrv" name="VFC" stroke="#338ced" strokeWidth={2} dot={false} connectNulls />
                 </LineChart></ResponsiveContainer></div>
               </Card>
               <Card title="FC de repos" sub="bpm · une hausse durable peut signaler fatigue ou maladie">
                 <div className="chart-box sm"><ResponsiveContainer><LineChart data={vm.chartData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                  <CartesianGrid {...gridProps} /><XAxis dataKey="label" {...axisProps} interval={6} /><YAxis {...axisProps} domain={['auto', 'auto']} />
+                  <CartesianGrid {...gridProps} /><XAxis dataKey="label" {...axisProps} interval={vm.tickInterval} /><YAxis {...axisProps} domain={['auto', 'auto']} />
                   <Tooltip content={<ChartTooltip format={(v) => `${v} bpm`} />} />
                   <Line dataKey="rhr" name="FC repos" stroke="#e76624" strokeWidth={2} dot={false} connectNulls />
                 </LineChart></ResponsiveContainer></div>

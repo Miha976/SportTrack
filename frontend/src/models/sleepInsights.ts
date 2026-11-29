@@ -44,6 +44,14 @@ const fromPivot = (v: number) => {
 const h = (min: number) => `${(min / 60).toFixed(1).replace('.', ',')} h`
 const signed = (n: number, unit: string) => `${n > 0 ? '+' : '−'}${Math.abs(Math.round(n))} ${unit}`
 
+/**
+ * Dette de sommeil nette sur les nuits données : manque par rapport à la cible,
+ * une nuit plus longue rembourse une partie de la dette. Jamais négative.
+ * Définition unique, utilisée par la tuile « Dette » et par les conseils.
+ */
+export const sleepDebtMin = (nights: Pick<SleepEntry, 'duration_min'>[]) =>
+  Math.max(0, nights.reduce((a, n) => a + (SLEEP_TARGET_MIN - n.duration_min), 0))
+
 /** Une entrée sans type (ancienne donnée) est une nuit. */
 export const isNap = (e: Pick<SleepEntry, 'kind'>) => e.kind === 'nap'
 
@@ -86,7 +94,7 @@ export function sleepInsights(all: SleepEntry[], workouts: Workout[] = []): Slee
 
   // 1. Durée et dette
   if (avg7 < SLEEP_TARGET_MIN - 15) {
-    const debt = last7.reduce((a, n) => a + Math.max(0, SLEEP_TARGET_MIN - n.duration_min), 0)
+    const debt = sleepDebtMin(last7)
     const actions: string[] = []
     if (wakeMed !== null) {
       // 8 h de sommeil + ~15 min d'endormissement
@@ -163,7 +171,7 @@ export function sleepInsights(all: SleepEntry[], workouts: Workout[] = []): Slee
   const avgQ = mean(q)
   if (avgQ !== null && q.length >= 3 && avgQ <= 2.6 && avg7 >= 7 * 60) {
     out.push({
-      id: 'quality', level: 'tip', title: 'Tu dors assez mais récupères mal',
+      id: 'quality', level: 'tip', title: 'Récupération ressentie faible',
       actions: ['Dîner terminé 2-3 h avant le coucher, pas trop copieux.', 'Pas d’écran au lit ; téléphone hors de portée (réveil à part si possible).', 'Si la fatigue au réveil persiste plusieurs semaines (ou ronflements, pauses respiratoires signalées), parles-en à un médecin.'],
       evidence: `Qualité moyenne ${avgQ.toFixed(1).replace('.', ',')}/5 pour ${h(avg7)} de sommeil`,
     })

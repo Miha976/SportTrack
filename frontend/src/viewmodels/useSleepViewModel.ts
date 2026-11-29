@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { addDays, fmtShort, minutesBetween, todayISO } from '../models/dates'
-import { isNap, sleepInsights } from '../models/sleepInsights'
+import { isNap, sleepDebtMin, sleepInsights } from '../models/sleepInsights'
 import type { SleepEntry, SleepInput, SleepKind } from '../models/types'
 import { sleepRepository, workoutRepository } from '../services/repositories'
 import { useCommand, useResource } from './useResource'
@@ -44,7 +44,7 @@ export function useSleepViewModel() {
       bedtimeSd: sd, // régularité du coucher, en minutes
       hrv7: avg(last7.filter((n) => n.hrv_ms).map((n) => n.hrv_ms!)),
       rhr7: avg(last7.filter((n) => n.resting_hr).map((n) => n.resting_hr!)),
-      debt7: last7.reduce((a, n) => a + (SLEEP_TARGET_H * 60 - n.duration_min), 0) / 60,
+      debt7: sleepDebtMin(last7) / 60,
       napMin7: recentNaps.reduce((a, n) => a + n.duration_min, 0),
       napCount7: recentNaps.length,
     }
@@ -64,7 +64,11 @@ export function useSleepViewModel() {
   /** Conseils recalculés à chaque saisie. */
   const insights = useMemo(() => sleepInsights(entries, workouts.data ?? []), [entries, workouts.data])
 
+  /** Environ 6 dates sous l'axe, quel que soit le nombre de nuits (toutes si ≤ 7). */
+  const tickInterval = chartData.length <= 7 ? 0 : Math.ceil(chartData.length / 6) - 1
+
   return {
+    tickInterval,
     entries, nights, naps, stats, chartData, insights, editing, loading: res.loading, busy: cmd.busy,
     hasStages: chron.some((n) => n.deep_min), hasHrv: chron.some((n) => n.hrv_ms), hasNaps: naps.length > 0,
     error: res.error ?? cmd.error,

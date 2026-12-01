@@ -68,7 +68,7 @@ Les données sont dans `data.json` (même format que la sauvegarde). Synchro au 
 
 Onglet **Montre** → *Mes données* : exporter, copier ou restaurer une sauvegarde JSON, charger la démo, tout effacer. En mode appareil, exporte une sauvegarde régulièrement : vider les données du navigateur efface tout.
 
-## Répartition mobile (React) / bureau (Python, à venir)
+## Répartition mobile (React) / bureau (Python, dossier `desktop/`)
 
 La version téléphone passe en **mode léger** (`VITE_UI=lite`, dans `.env.mobile`) : saisie et jour J uniquement.
 

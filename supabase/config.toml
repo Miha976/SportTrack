@@ -1,0 +1,3 @@
+# Projet Supabase lié au dépôt (intégration GitHub, dossier de travail « . »).
+# Les migrations de supabase/migrations sont appliquées au projet à chaque push sur main.
+project_id = "ujvpmsveijnbvngltnio"

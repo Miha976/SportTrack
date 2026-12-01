@@ -70,7 +70,8 @@ class Program:
             elif d == self.match_day or d in coll:
                 out.append(f"{day} : séance intense le même jour qu'un {'match' if d == self.match_day else 'entraînement club'}.")
             elif (d + 1) % 7 in coll:
-                out.append(f"{day} : séance intense la veille d'un entraînement club — tu y arriveras fatigué.")
+                out.append(f"{day} : séance intense la veille d'un entraînement club — garde au moins 24 h d'écart "
+                           "(par ex. le matin ou en début d'après-midi) ou allège la séance.")
         intense = sorted({s.day_of_week for s in self.sessions if s.intensity == "elevee"})
         for a in intense:
             if (a + 1) % 7 in intense:

@@ -8,16 +8,12 @@ MODULES = {  # clé: (libellé, couleur, disponible)
     "overview": ("Vue d'ensemble", "#a3e635", True),
     "progress": ("Progression", "#22d3ee", True),
     "program": ("Programme", "#60a5fa", True),
-    "goals": ("Objectifs", "#fbbf24", False),
-    "watch": ("Montre & import", "#f472b6", False),
+    "goals": ("Objectifs", "#fbbf24", True),
+    "watch": ("Montre & import", "#f472b6", True),
 }
 MODULE_COLOR = {"sessions": "#fb923c", "load": "#60a5fa", "sleep": "#a78bfa", "recovery": "#34d399", **{k: v[1] for k, v in MODULES.items()}}
 
-CATEGORIES = {
-    "footing": ("Footing", "#338ced"), "fractionne": ("Fractionné", "#e76624"), "renforcement": ("Renforcement", "#00a888"),
-    "appuis": ("Appuis & vitesse", "#d28e05"), "technique_mur": ("Technique au mur", "#e24d8b"),
-    "collectif": ("Entraînement club", "#0aac23"), "match": ("Match", "#9887ef"), "recuperation": ("Récupération", "#eb6263"),
-}
+from ..models.catalog import CATEGORIES  # noqa: E402,F401
 
 QSS = f"""
 * {{ font-family: "Inter", "Segoe UI", system-ui, sans-serif; font-size: 13px; color: {TEXT}; }}

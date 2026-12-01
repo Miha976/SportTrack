@@ -254,7 +254,7 @@ class ProgressPage(QScrollArea):
             done = goal.progress >= 100
             bar.setStyleSheet(f"QProgressBar{{background:{theme.SURFACE3};border:none;border-radius:4px;}}"
                               f"QProgressBar::chunk{{background:{theme.GOOD if done else theme.MODULE_COLOR['goals']};border-radius:4px;}}")
-            val = QLabel(f"{_num(goal.current, goal.unit)} / {_num(goal.target, goal.unit)} · {int(goal.progress)} %", objectName="muted")
+            val = QLabel(f"{_num(goal.current, goal.unit)} / {_num(goal.target_value, goal.unit)} · {int(goal.progress)} %", objectName="muted")
             status = "terminé" if goal.status != "active" else (
                 f"échéance {goal.deadline.strftime('%d/%m/%Y')}" if goal.deadline and not pd.isna(goal.deadline) else "")
             if goal.status == "active" and goal.deadline and not pd.isna(goal.deadline) and goal.deadline < self.vm.today:

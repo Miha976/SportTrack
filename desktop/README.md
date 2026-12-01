@@ -31,5 +31,5 @@ python -m pytest tests        # interface testée hors écran (QT_QPA_PLATFORM=o
 1. Socle : connexion, lecture des tables, vue d'ensemble ✅
 2. Progression : charge hebdo par type, ratio aigu/chronique, nuits, objectifs ✅
 3. Programme : générateur (aperçu avant création), édition de la semaine type, activation, duplication ✅
-4. Objectifs (création), import montre
+4. Objectifs (création, mesures, clôture auto) et import montre (GPX/TCX/FIT, sommeil CSV, détection des doublons) ✅
 5. Moteur de suggestions (écrit dans la table `suggestions`, lu par le téléphone)

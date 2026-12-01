@@ -8,6 +8,7 @@ import threading
 import time
 from typing import Protocol
 
+from ..models.goal import Goal, Measurement
 from ..models.program import Program, ProgramSession
 from .auth import AuthService
 
@@ -28,6 +29,13 @@ class Writer(Protocol):
     def delete_program(self, program_id: int) -> None: ...
     def save_session(self, program_id: int, s: ProgramSession) -> int: ...
     def delete_session(self, session_id: int) -> None: ...
+    def save_goal(self, g: Goal) -> int: ...
+    def set_goal_status(self, goal_id: int, status: str) -> None: ...
+    def delete_goal(self, goal_id: int) -> None: ...
+    def add_measurement(self, goal_id: int, m: Measurement) -> int: ...
+    def delete_measurement(self, measurement_id: int) -> None: ...
+    def insert_workouts(self, rows: list[dict]) -> int: ...
+    def insert_sleep(self, rows: list[dict]) -> int: ...
 
 
 class SupabaseWriter:
@@ -68,3 +76,38 @@ class SupabaseWriter:
 
     def delete_session(self, session_id: int) -> None:
         self._t("program_sessions").delete().eq("id", session_id).execute()
+
+    # ----- objectifs
+    def save_goal(self, g: Goal) -> int:
+        if g.id is None:
+            gid = new_id()
+            self._t("goals").insert({"id": gid, **g.fields()}).execute()
+            return gid
+        self._t("goals").update(g.fields()).eq("id", g.id).execute()
+        return g.id
+
+    def set_goal_status(self, goal_id: int, status: str) -> None:
+        self._t("goals").update({"status": status}).eq("id", goal_id).execute()
+
+    def delete_goal(self, goal_id: int) -> None:
+        self._t("goals").delete().eq("id", goal_id).execute()  # mesures supprimées en cascade
+
+    def add_measurement(self, goal_id: int, m: Measurement) -> int:
+        mid = new_id()
+        self._t("goal_measurements").insert({"id": mid, "goal_id": goal_id, "date": m.date.isoformat(), "value": m.value,
+                                             "note": m.note}).execute()
+        return mid
+
+    def delete_measurement(self, measurement_id: int) -> None:
+        self._t("goal_measurements").delete().eq("id", measurement_id).execute()
+
+    # ----- imports
+    def insert_workouts(self, rows: list[dict]) -> int:
+        if rows:
+            self._t("workouts").insert([{"id": new_id(), **r} for r in rows]).execute()
+        return len(rows)
+
+    def insert_sleep(self, rows: list[dict]) -> int:
+        if rows:
+            self._t("sleep_entries").insert([{"id": new_id(), **r} for r in rows]).execute()
+        return len(rows)

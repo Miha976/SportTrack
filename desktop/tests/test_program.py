@@ -124,3 +124,17 @@ def test_generated_program_keeps_schedule():
     from footprog_desktop.models.program import generated_program
     p, _ = generated_program(GenerateRequest("x", date(2026, 12, 2), available_days=[0, 2, 3, 5], collective_days=[4, 1], match_day=6))
     assert p.collective_days == [1, 4] and p.match_day == 6 and p.fields()["collective_days"] == [1, 4]
+
+
+def test_writer_goals_and_imports():
+    from footprog_desktop.models.goal import Goal, Measurement
+    a = FakeAuth()
+    w = SupabaseWriter(a)
+    gid = w.save_goal(Goal("VMA", "manual", 16, unit="km/h", start_date=date(2026, 12, 1)))
+    w.add_measurement(gid, Measurement(date(2026, 12, 3), 15.5))
+    w.insert_workouts([{"date": "2026-11-20", "category": "footing", "title": "x", "duration_min": 12.0, "external_id": "gpx-1"}])
+    w.insert_sleep([])  # rien à envoyer : aucun appel
+    (t1, op1, g), (t2, op2, m), (t3, op3, rows) = a.log
+    assert (t1, op1) == ("goals", "insert") and g["id"] == gid and g["deadline"] is None and g["start_date"] == "2026-12-01"
+    assert (t2, op2) == ("goal_measurements", "insert") and m["goal_id"] == gid and m["date"] == "2026-12-03"
+    assert (t3, op3) == ("workouts", "insert") and rows[0]["external_id"] == "gpx-1" and "id" in rows[0]

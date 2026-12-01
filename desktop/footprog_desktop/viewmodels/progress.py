@@ -1,29 +1,16 @@
 """ViewModel Progression : séries prêtes à tracer pour une période donnée."""
 from __future__ import annotations
 
-from dataclasses import dataclass
 from datetime import date, timedelta
 
 import pandas as pd
 from PySide6.QtCore import QObject, Signal
 
 from ..models.dataset import Dataset
+from ..models.goal import Goal, goals_from
 from ..services import stats
 
 PERIODS = [("4 sem.", 4), ("12 sem.", 12), ("26 sem.", 26), ("Tout", None)]
-
-
-@dataclass
-class GoalRow:
-    id: int
-    title: str
-    unit: str
-    current: float | None
-    target: float
-    progress: float
-    deadline: date | None
-    status: str
-    measurements: pd.DataFrame  # date, value
 
 
 class ProgressViewModel(QObject):
@@ -85,15 +72,5 @@ class ProgressViewModel(QObject):
         q = n["quality"].dropna().astype(float)
         return {"nights": len(n), "avg": d.mean(), "below_7h": int((d < 420).sum()), "quality": q.mean() if len(q) else None}
 
-    def goals(self) -> list[GoalRow]:
-        ds = self.dataset
-        g = ds["goals"]
-        m = ds["goal_measurements"]
-        rows = []
-        for rec in g.to_dict("records"):
-            meas = m[m["goal_id"] == rec["id"]][["date", "value"]].sort_values("date") if len(m) else pd.DataFrame(columns=["date", "value"])
-            cur = stats.goal_current(ds, rec, meas, self.today)
-            rows.append(GoalRow(rec["id"], rec["title"], rec.get("unit") or "", cur, float(rec["target_value"]),
-                                stats.goal_progress(rec, meas, cur), rec.get("deadline"), rec.get("status") or "active", meas))
-        rows.sort(key=lambda r: (r.status != "active", r.deadline or date.max))
-        return rows
+    def goals(self) -> list[Goal]:
+        return goals_from(self.dataset, self.today)

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QFrame, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton, QStackedWidget, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QFileDialog, QSizePolicy, QHBoxLayout, QLabel, QLineEdit, QPushButton, QStackedWidget, QVBoxLayout, QWidget
 
 from ..viewmodels.session import SessionViewModel
 
@@ -17,6 +17,7 @@ class LoginPage(QWidget):
 
         card = QFrame(objectName="card")
         card.setFixedWidth(420)
+        card.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Maximum)
         lay = QVBoxLayout(card)
         lay.setContentsMargins(28, 28, 28, 28)
         lay.setSpacing(12)
@@ -34,6 +35,8 @@ class LoginPage(QWidget):
         self.send = QPushButton("Recevoir un code", objectName="primary")
         l1.addWidget(self.email)
         l1.addWidget(self.send)
+        self.have_code = QPushButton("J'ai déjà un code")
+        l1.addWidget(self.have_code)
         # étape 2 : code
         s2 = QWidget()
         l2 = QVBoxLayout(s2)
@@ -68,6 +71,7 @@ class LoginPage(QWidget):
         self.email.returnPressed.connect(self.send.click)
         self.verify.clicked.connect(lambda: self._go(lambda: vm.verify_code(self.email.text(), self.code.text())))
         self.code.returnPressed.connect(self.verify.click)
+        self.have_code.clicked.connect(self._have_code)
         self.back.clicked.connect(lambda: self.steps.setCurrentIndex(0))
         offline.clicked.connect(self._open_backup)
         vm.code_sent.connect(self._on_sent)
@@ -78,8 +82,18 @@ class LoginPage(QWidget):
         self.err.hide()
         fn()
 
+    def _have_code(self):
+        if "@" not in self.email.text():
+            self._on_error("Saisis d'abord ton adresse e-mail")
+            return
+        self.err.hide()
+        self.sent_to.setText(f"Saisis le dernier code reçu à {self.email.text().strip()}.")
+        self.code.clear()
+        self.steps.setCurrentIndex(1)
+        self.code.setFocus()
+
     def _busy(self, b: bool):
-        for w in (self.send, self.verify, self.back):
+        for w in (self.send, self.verify, self.back, self.have_code):
             w.setEnabled(not b)
 
     def _on_sent(self, email: str):

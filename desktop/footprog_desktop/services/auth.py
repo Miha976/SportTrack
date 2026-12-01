@@ -3,6 +3,7 @@ dans le dossier de l'appli (rafraîchie automatiquement par supabase-py)."""
 from __future__ import annotations
 
 import json
+import re
 import threading
 from pathlib import Path
 
@@ -51,10 +52,15 @@ class FileStorage(SyncSupportedStorage):
 
 def _message(e: Exception) -> str:
     m = str(e)
-    if "expired" in m.lower() or "invalid" in m.lower():
+    low = m.lower()
+    if "expired" in low or "invalid" in low:
         return "Code invalide ou expiré : redemande un code"
-    if "rate" in m.lower() or "429" in m:
-        return "Trop de demandes : attends une minute avant de redemander un code"
+    wait = re.search(r"after (\d+) seconds?", low)
+    if wait:  # limite par adresse : un e-mail toutes les 60 s
+        return f"Un code vient d'être envoyé : attends {wait.group(1)} s avant d'en redemander un"
+    if "rate limit" in low or "429" in m:  # limite du projet : 2 e-mails par heure avec l'envoi intégré de Supabase
+        return ("Limite d'envoi d'e-mails atteinte (2 par heure pour tout le projet, téléphone compris). "
+                "Si tu as un code reçu il y a moins d’une heure et pas encore utilisé, clique « J’ai déjà un code » ; sinon réessaie plus tard.")
     return m
 
 

@@ -14,7 +14,7 @@
 import type { State } from '../db'
 
 type Rec = { id: number }
-export const TABLES = ['exercises', 'goals', 'programs', 'workouts', 'sleep'] as const
+export const TABLES = ['exercises', 'goals', 'programs', 'workouts', 'sleep', 'suggestions'] as const
 export type Table = (typeof TABLES)[number]
 
 /** JSON à clés triées : deux objets égaux donnent la même chaîne quel que soit l'ordre des clés. */
@@ -59,10 +59,10 @@ function mergeTable<T extends Rec>(table: Table, base: T[], local: T[], remote: 
 
 export function merge3(base: State | null, local: State, remote: State): { state: State; report: MergeReport } {
   const report: MergeReport = { fromRemote: 0, fromLocal: 0, conflicts: [] }
-  const b = base ?? { nextId: 1, exercises: [], goals: [], programs: [], workouts: [], sleep: [] }
+  const b = base ?? { nextId: 1, exercises: [], goals: [], programs: [], workouts: [], sleep: [], suggestions: [] }
   const state = { nextId: Math.max(local.nextId, remote.nextId) } as State
   for (const t of TABLES) {
-    ;(state as unknown as Record<Table, Rec[]>)[t] = mergeTable(t, b[t] as Rec[], local[t] as Rec[], (remote[t] ?? []) as Rec[], report)
+    ;(state as unknown as Record<Table, Rec[]>)[t] = mergeTable(t, (b[t] ?? []) as Rec[], (local[t] ?? []) as Rec[], (remote[t] ?? []) as Rec[], report)
   }
   return { state, report }
 }

@@ -1,3 +1,6 @@
+import { IS_LOCAL } from '../../services/repositories'
+import { SuggestionsCard } from '../components/SuggestionsCard'
+import { useSuggestionsViewModel } from '../../viewmodels/useSuggestionsViewModel'
 import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { UI_LITE } from '../../config/ui'
@@ -24,6 +27,7 @@ const STAGES = [
 
 export function SleepPage() {
   const vm = useSleepViewModel()
+  const sugg = useSuggestionsViewModel({ categories: ['sleep', 'recovery'], includeLow: true, refreshKey: vm.entries })
   const loc = useLocation()
   const nav = useNavigate()
   useEffect(() => {
@@ -49,7 +53,11 @@ export function SleepPage() {
         <Card><Stat label="Qualité ressentie" value={f1(s.quality7)} unit="/ 5" hint={s.napCount7 ? `+ ${s.napCount7} sieste(s), ${s.napMin7} min sur 7 nuits` : s.hrv7 ? `VFC ${Math.round(s.hrv7)} ms · FC repos ${Math.round(s.rhr7 ?? 0)}` : 'Siestes : bouton « Sieste »'} /></Card>
       </div>}
 
-      {!vm.loading && <Insights items={vm.insights} nights={Math.min(vm.nights.length, 14)} />}
+      {IS_LOCAL
+        ? <SuggestionsCard vm={sugg} title="Mes conseils sommeil" expandAll className="mt"
+            sub={`D'après tes ${Math.min(vm.nights.length, 14)} dernières nuits et tes séances`}
+            footer={<div className="faint mt">Repères généraux d'hygiène du sommeil, pas un avis médical. Insomnie qui dure, ronflements avec pauses respiratoires ou somnolence en journée : consulte un médecin.</div>} />
+        : !vm.loading && <Insights items={vm.insights} nights={Math.min(vm.nights.length, 14)} />}
 
       {vm.loading && !vm.entries.length ? <div className="mt"><Skeleton h={260} /></div> : vm.entries.length === 0 ? (
         <Card className="mt"><Empty icon="😴" title="Aucune nuit enregistrée"><button className="btn primary" onClick={() => vm.openCreate('night')}>Saisir ma première nuit</button></Empty></Card>

@@ -109,7 +109,7 @@ export function demoState(): State {
     g({ title: 'Contrôles réussis au mur en 60 s', metric: 'manual', target_value: 40, baseline_value: 24, unit: 'contrôles',
       measurements: [24, 27, 29, 31, 34, 35].map((v, i) => m(addDays(start, 7 * i), v)) }),
   ]
-  return { nextId: id, exercises: seedExercises(), goals, programs: [program], workouts, sleep }
+  return { nextId: id, exercises: seedExercises(), goals, programs: [program], workouts, sleep, suggestions: [] }
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')

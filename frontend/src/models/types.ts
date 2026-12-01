@@ -14,9 +14,17 @@ export type Metric = 'sessions_count' | 'duration_min' | 'distance_km' | 'sleep_
 export type Intensity = 'faible' | 'moderee' | 'elevee'
 export type Level = 'debutant' | 'intermediaire' | 'avance'
 export type ISODate = string
+/** Date-heure ISO 8601 (UTC). */
+export type ISODateTime = string
+
+/**
+ * Identifiant d'un enregistrement. Aujourd'hui un nombre (SQLite, stockage local) ;
+ * deviendra `string` (uuid Postgres) avec Supabase : changer ici, le compilateur signalera le reste.
+ */
+export type Id = number
 
 export interface Exercise {
-  id: number
+  id: Id
   name: string
   category: Category
   description: string
@@ -27,7 +35,7 @@ export interface Exercise {
 }
 
 export interface Measurement {
-  id: number
+  id: Id
   date: ISODate
   value: number
   note: string
@@ -48,7 +56,7 @@ export interface GoalInput {
 }
 
 export interface Goal extends GoalInput {
-  id: number
+  id: Id
   current_value: number | null
   progress_pct: number
   measurements: Measurement[]
@@ -73,11 +81,11 @@ export interface ProgramSessionInput {
 }
 
 export interface ProgramSession extends ProgramSessionInput {
-  id: number
+  id: Id
 }
 
 export interface Program {
-  id: number
+  id: Id
   name: string
   description: string
   start_date: ISODate
@@ -108,7 +116,7 @@ export interface PlannedSession {
   deload: boolean
   program_session: ProgramSession
   scaled_duration_min: number
-  done_session_id: number | null
+  done_session_id: Id | null
 }
 
 export interface WorkoutInput {
@@ -122,12 +130,12 @@ export interface WorkoutInput {
   calories: number | null
   rpe: number | null
   notes: string
-  program_session_id: number | null
+  program_session_id: Id | null
   details: Record<string, number | string>
 }
 
 export interface Workout extends WorkoutInput {
-  id: number
+  id: Id
   source: 'manuel' | 'gpx' | 'tcx' | 'fit'
   load: number
 }
@@ -152,7 +160,7 @@ export interface SleepInput {
 }
 
 export interface SleepEntry extends SleepInput {
-  id: number
+  id: Id
   source: string
 }
 
@@ -207,4 +215,39 @@ export interface ImportResult {
   imported: number
   skipped: number
   items: string[]
+}
+
+// ===== Suggestions =====
+// Point de contact entre le moteur de suggestions (règles locales aujourd'hui, moteur Python demain)
+// et les clients (mobile React, bureau Python). Aligné sur la future table `suggestions`.
+
+export type SuggestionCategory = 'sleep' | 'load' | 'recovery' | 'program' | 'goal' | 'injury'
+export type SuggestionPriority = 'high' | 'normal' | 'low'
+/** Cycle de vie : new → seen → accepted | dismissed. La réaction de l'utilisateur sert à affiner le moteur. */
+export type SuggestionStatus = 'new' | 'seen' | 'accepted' | 'dismissed'
+
+export interface Suggestion {
+  id: Id
+  /**
+   * Clé stable « règle:période » (ex. `sleep.duration:2026-11-30`) : une même suggestion n'est
+   * créée qu'une fois par période, et une suggestion ignorée ne réapparaît pas avant la suivante.
+   */
+  key: string
+  /** Identifiant de la règle qui l'a produite (ex. `sleep.duration`). */
+  rule: string
+  source: 'local-rules' | 'engine'
+  category: SuggestionCategory
+  priority: SuggestionPriority
+  title: string
+  /** Pourquoi cette suggestion : les chiffres qui l'ont déclenchée, en clair. */
+  reason: string
+  /** Ce qu'il faut faire, concrètement. */
+  actions: string[]
+  /** Valeurs chiffrées exploitables (graphiques côté bureau, analyse des réactions). */
+  metrics: Record<string, number>
+  created_at: ISODateTime
+  /** Au-delà, la suggestion n'est plus affichée. */
+  valid_until: ISODate | null
+  status: SuggestionStatus
+  status_at: ISODateTime | null
 }

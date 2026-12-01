@@ -1,5 +1,5 @@
 // État en mémoire + persistance par seaux. Source de vérité unique du mode sans serveur.
-import type { Exercise, Goal, Program, SleepEntry, Workout } from '../../models/types'
+import type { Exercise, Goal, Program, SleepEntry, Suggestion, Workout } from '../../models/types'
 import { pickStore, type Bucket, type Store } from './store'
 
 export type GoalRec = Omit<Goal, 'current_value' | 'progress_pct'>
@@ -12,10 +12,11 @@ export interface State {
   programs: Program[]
   workouts: WorkoutRec[]
   sleep: SleepEntry[]
+  suggestions: Suggestion[]
 }
 
 export const SCHEMA_VERSION = 1
-const empty = (): State => ({ nextId: 1, exercises: [], goals: [], programs: [], workouts: [], sleep: [] })
+const empty = (): State => ({ nextId: 1, exercises: [], goals: [], programs: [], workouts: [], sleep: [], suggestions: [] })
 
 let state: State = empty()
 let store: Store | null = null
@@ -53,7 +54,7 @@ export const removeExtra = async (key: string) => { if (store) await store.remov
 export const monthKey = (prefix: 'workouts' | 'sleep', date: string) => `${prefix}-${date.slice(0, 7)}`
 export const touch = (...keys: string[]) => keys.forEach((k) => dirty.add(k))
 export const touchAll = () => {
-  ;['meta', 'exercises', 'goals', 'programs'].forEach((k) => dirty.add(k))
+  ;['meta', 'exercises', 'goals', 'programs', 'suggestions'].forEach((k) => dirty.add(k))
   state.workouts.forEach((w) => dirty.add(monthKey('workouts', w.date)))
   state.sleep.forEach((s) => dirty.add(monthKey('sleep', s.date)))
 }
@@ -63,6 +64,7 @@ function bucketFor(key: string): Bucket | null {
   if (key === 'exercises') return { items: state.exercises }
   if (key === 'goals') return { items: state.goals }
   if (key === 'programs') return { items: state.programs }
+  if (key === 'suggestions') return { items: state.suggestions }
   const [prefix, ...rest] = key.split('-')
   const month = rest.join('-')
   const list = prefix === 'workouts' ? state.workouts : prefix === 'sleep' ? state.sleep : null
@@ -94,6 +96,7 @@ function fromBuckets(b: Record<string, Bucket>): State {
   s.exercises = items<Exercise>('exercises')
   s.goals = items<GoalRec>('goals')
   s.programs = items<Program>('programs')
+  s.suggestions = items<Suggestion>('suggestions')
   for (const [k, v] of Object.entries(b)) {
     if (k.startsWith('workouts-')) s.workouts.push(...((v.items as WorkoutRec[]) ?? []))
     if (k.startsWith('sleep-')) s.sleep.push(...((v.items as SleepEntry[]) ?? []))

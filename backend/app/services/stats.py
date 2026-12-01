@@ -99,14 +99,15 @@ def readiness(db: Session, today: date | None = None) -> dict:
 
     if last:
         h = last.duration_min / 60
+        hs = f"{h:.1f}".replace(".", ",")
         if h >= 8:
-            add(f"Sommeil {h:.1f} h (≥ 8 h)", 10)
+            add(f"Sommeil {hs} h (≥ 8 h)", 10)
         elif h >= 7:
-            add(f"Sommeil {h:.1f} h", 4)
+            add(f"Sommeil {hs} h", 4)
         elif h >= 6:
-            add(f"Sommeil court {h:.1f} h", -6)
+            add(f"Sommeil court {hs} h", -6)
         else:
-            add(f"Sommeil très court {h:.1f} h", -15)
+            add(f"Sommeil très court {hs} h", -15)
         if last.quality:
             add(f"Qualité ressentie {last.quality}/5", (last.quality - 3) * 4)
         hrvs = [n.hrv_ms for n in previous if n.hrv_ms]

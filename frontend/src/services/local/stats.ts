@@ -59,7 +59,7 @@ export function readiness(today = todayISO()): Readiness {
   const prev = nights.filter((n) => n !== last)
   if (last) {
     const h = last.duration_min / 60
-    const hs = h.toFixed(1)
+    const hs = h.toFixed(1).replace('.', ',')
     if (h >= 8) add(`Sommeil ${hs} h (≥ 8 h)`, 10)
     else if (h >= 7) add(`Sommeil ${hs} h`, 4)
     else if (h >= 6) add(`Sommeil court ${hs} h`, -6)

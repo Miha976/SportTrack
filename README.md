@@ -80,6 +80,12 @@ La version téléphone passe en **mode léger** (`VITE_UI=lite`, dans `.env.mobi
 
 Transition : les écrans « bureau » sont **masqués, pas supprimés**. *Réglages → Afficher tous les modules* les réaffiche sur l'appareil ; ils seront retirés du code module par module quand le client Python les reprendra. La version ordinateur (`npm run dev`, FastAPI) reste complète.
 
+## Contrats et suggestions
+
+- `frontend/src/services/contracts.ts` : interfaces des repositories, séparées **mobile** (ce que les 4 onglets utilisent) / **bureau** (écrans masqués). HTTP et local sont vérifiés à la compilation.
+- Modèle `Suggestion` (règle, raison chiffrée, actions, statut `new → seen → accepted | dismissed`) : point de contact avec le futur moteur Python. En attendant, un moteur local (`services/local/suggestions.ts`) applique les règles sommeil, forme du jour et charge.
+- Détail des champs, règles de réconciliation et ébauche de table SQL : [`docs/contrats.md`](docs/contrats.md).
+
 ## Modules (une couleur par module)
 
 | Module | Couleur | Ce qu'il fait |

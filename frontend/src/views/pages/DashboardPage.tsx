@@ -7,6 +7,8 @@ import { useDataViewModel } from '../../viewmodels/useDataViewModel'
 import { UI_LITE } from '../../config/ui'
 import { PlannedSessionModal } from '../components/PlannedSessionModal'
 import { QuickAdd } from '../components/QuickAdd'
+import { SuggestionsCard } from '../components/SuggestionsCard'
+import { useSuggestionsViewModel } from '../../viewmodels/useSuggestionsViewModel'
 import { MODULE_ICON } from '../layout/AppLayout'
 import { ReadinessRing } from '../components/ReadinessRing'
 import { Card, CategoryBadge, cssVars, Empty, ErrorBox, ModulePage, Progress, Skeleton, Stat } from '../components/ui'
@@ -18,6 +20,7 @@ const ZONE_LABEL: Record<string, string> = {
 export function DashboardPage() {
   const vm = useDashboardViewModel()
   const data = useDataViewModel(vm.reload)
+  const sugg = useSuggestionsViewModel({ refreshKey: vm.data })
   const d = vm.data
   const hello = new Date().getHours() < 18 ? 'Bonjour' : 'Bonsoir'
 
@@ -37,6 +40,7 @@ export function DashboardPage() {
         </Card>
       )}
       {UI_LITE && <QuickAdd />}
+      <SuggestionsCard vm={sugg} sub="D’après tes nuits, ta forme et ta charge" className="mt" />
       {vm.loading && !d ? <div className="grid g-2"><Skeleton h={200} /><Skeleton h={200} /></div> : d && (
         <>
           <div className="grid g-2">

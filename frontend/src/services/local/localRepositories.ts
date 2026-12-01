@@ -4,12 +4,16 @@ import type {
   Dashboard, Exercise, GenerateRequest, Goal, GoalInput, ImportResult, LoadPoint, PlannedSession, Program,
   ProgramInput, ProgramSession, ProgramSessionInput, Readiness, SleepEntry, SleepInput, WeekStats, Workout, WorkoutInput,
 } from '../../models/types'
-import type * as Http from '../httpRepositories'
+import type {
+  AnalyticsReader, ExerciseRepository, GoalAdmin, GoalReader, ImportRepository, PlanningReader, ProgramAdmin,
+  SleepRepository, SuggestionRepository, TodayReader, WorkoutRepository,
+} from '../contracts'
 import { exportState, flush, monthKey, newId, parseBackup, replaceAll, S, storeInfo, touch, type WorkoutRec } from './db'
 import { generateWeek } from './generator'
 import { parseActivity, parseSleepCsv } from './importers'
 import { demoState, seedExercises } from './seed'
 import * as St from './stats'
+import { refreshSuggestions } from './suggestions'
 
 const clone = <T,>(x: T): T => structuredClone(x)
 const notFound = (what: string) => new Error(`${what} introuvable`)
@@ -24,7 +28,7 @@ const workoutOut = (w: WorkoutRec): Workout => {
 }
 
 // ------------------------------------------------------------------ Objectifs
-export const goalRepository: typeof Http.goalRepository = {
+export const goalRepository: GoalReader & GoalAdmin = {
   list: async (status) => {
     const order = { active: 0, done: 1, archived: 2 }
     return S().goals.filter((g) => !status || g.status === status)
@@ -69,7 +73,7 @@ const deactivateOthers = (keep?: number) => S().programs.forEach((p) => { if (p.
 const findProgram = (id: number) => { const p = S().programs.find((x) => x.id === id); if (!p) throw notFound('Programme'); return p }
 const sortSessions = (p: Program) => p.sessions.sort((a, b) => a.day_of_week - b.day_of_week || a.id - b.id)
 
-export const programRepository: typeof Http.programRepository = {
+export const programRepository: PlanningReader & ProgramAdmin = {
   list: async () => clone([...S().programs].sort((a, b) => Number(b.active) - Number(a.active) || b.id - a.id)),
   planning: async (start: string, days = 7): Promise<PlannedSession[]> => St.plannedSessions(start, addDays(start, days - 1)),
   create: async (p: ProgramInput) => {
@@ -131,7 +135,7 @@ export const programRepository: typeof Http.programRepository = {
 }
 
 // ------------------------------------------------------------------ Séances
-export const workoutRepository: typeof Http.workoutRepository = {
+export const workoutRepository: WorkoutRepository = {
   list: async (p = {}) => {
     const cats = p.category?.split(',')
     const ws = S().workouts.filter((w) => (!p.start || w.date >= p.start) && (!p.end || w.date <= p.end) && (!cats || cats.includes(w.category)))
@@ -159,7 +163,7 @@ export const workoutRepository: typeof Http.workoutRepository = {
 }
 
 // ------------------------------------------------------------------ Sommeil
-export const sleepRepository: typeof Http.sleepRepository = {
+export const sleepRepository: SleepRepository = {
   list: async (limit = 60) => sortDesc(S().sleep).slice(0, limit).map(clone),
   save: async (s: SleepInput, id?: number) => {
     const isNight = (x: SleepEntry) => (x.kind ?? 'night') === 'night'
@@ -182,7 +186,7 @@ export const sleepRepository: typeof Http.sleepRepository = {
 }
 
 // ------------------------------------------------------------------ Stats
-export const statsRepository: typeof Http.statsRepository = {
+export const statsRepository: TodayReader & AnalyticsReader = {
   dashboard: async (): Promise<Dashboard> => {
     const today = todayISO()
     const ws = mondayOf(today)
@@ -205,13 +209,13 @@ export const statsRepository: typeof Http.statsRepository = {
   readiness: async (): Promise<Readiness> => St.readiness(),
 }
 
-export const exerciseRepository: typeof Http.exerciseRepository = {
+export const exerciseRepository: ExerciseRepository = {
   list: async (category) => clone(S().exercises.filter((e) => !category || e.category === category)
     .sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name, 'fr'))) as Exercise[],
 }
 
 // ------------------------------------------------------------------ Import
-export const importRepository: typeof Http.importRepository = {
+export const importRepository: ImportRepository = {
   activities: async (files: File[]): Promise<ImportResult> => {
     let imported = 0, skipped = 0
     const items: string[] = []
@@ -253,6 +257,30 @@ export const importRepository: typeof Http.importRepository = {
   },
 }
 
+// ------------------------------------------------------------------ Suggestions (moteur local)
+const PRIO_RANK = { high: 0, normal: 1, low: 2 } as const
+export const suggestionRepository: SuggestionRepository = {
+  list: async (q = {}) => {
+    await refreshSuggestions()
+    const today = todayISO()
+    return S().suggestions
+      .filter((x) => (q.includeClosed || x.status === 'new' || x.status === 'seen')
+        && (!x.valid_until || x.valid_until >= today) && (!q.category || x.category === q.category))
+      .sort((a, b) => PRIO_RANK[a.priority] - PRIO_RANK[b.priority] || b.created_at.localeCompare(a.created_at))
+      .map(clone)
+  },
+  setStatus: async (id, status) => {
+    const rec = S().suggestions.find((x) => x.id === id)
+    if (!rec) throw notFound('Suggestion')
+    if (rec.status !== status) {
+      rec.status = status
+      rec.status_at = new Date().toISOString()
+      await save('suggestions')
+    }
+    return clone(rec)
+  },
+}
+
 // ------------------------------------------------------------------ Données (sauvegarde, démo, reset)
 export const dataRepository = {
   info: () => ({ ...storeInfo(), counts: { séances: S().workouts.length, nuits: S().sleep.length, objectifs: S().goals.length, programmes: S().programs.length } }),
@@ -260,5 +288,5 @@ export const dataRepository = {
   exportJson: () => exportState(),
   importJson: async (text: string) => replaceAll(parseBackup(text)),
   loadDemo: async () => replaceAll(demoState()),
-  reset: async () => replaceAll({ nextId: 100, exercises: seedExercises(), goals: [], programs: [], workouts: [], sleep: [] }),
+  reset: async () => replaceAll({ nextId: 100, exercises: seedExercises(), goals: [], programs: [], workouts: [], sleep: [], suggestions: [] }),
 }

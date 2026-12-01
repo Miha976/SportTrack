@@ -1,15 +1,16 @@
 import { LayoutGrid } from 'lucide-react'
 import { UI_LITE, UI_LITE_AVAILABLE, setFullUi } from '../../config/ui'
 import { useDataViewModel } from '../../viewmodels/useDataViewModel'
-import { DataCard, SyncCard } from '../components/DataSettings'
+import { AccountCard, DataCard, SyncCard } from '../components/DataSettings'
 import { MODULE_ICON } from '../layout/AppLayout'
 import { Card, ErrorBox, ModulePage } from '../components/ui'
 
 export function SettingsPage() {
   const data = useDataViewModel()
   return (
-    <ModulePage module="settings" icon={MODULE_ICON.settings(16)} subtitle="Sauvegarde, synchronisation entre appareils et affichage.">
+    <ModulePage module="settings" icon={MODULE_ICON.settings(16)} subtitle="Compte, sauvegarde, synchronisation et affichage.">
       <ErrorBox error={data.error} />
+      <AccountCard />
       {data.available && data.info && <DataCard data={data} />}
       <SyncCard />
       {UI_LITE_AVAILABLE && (

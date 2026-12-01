@@ -1,17 +1,84 @@
 // Gestion des données (sauvegarde, démo, synchro) — écran Réglages.
-import { Cloud, CloudUpload, Copy, Database, Download, RefreshCw, RotateCcw, Sparkles, Unplug, Upload } from 'lucide-react'
+import { Cloud, CloudUpload, Copy, Database, Download, LogIn, LogOut, Mail, RefreshCw, RotateCcw, Sparkles, Unplug, Upload, UserRound } from 'lucide-react'
 import type { useDataViewModel } from '../../viewmodels/useDataViewModel'
 import { syncLabel, useSyncViewModel } from '../../viewmodels/useSyncViewModel'
+import { useAccountViewModel } from '../../viewmodels/useAccountViewModel'
 import { Card, cssVars, ErrorBox, Field } from './ui'
 
 const TOKEN_URL = 'https://github.com/settings/personal-access-tokens/new'
 const NEW_REPO_URL = 'https://github.com/new'
+
+/** Choix à la 1re synchro + copie des données remplacées (commun au compte et à GitHub). */
+function FirstSyncChoice({ vm, target }: { vm: ReturnType<typeof useSyncViewModel>; target: string }) {
+  const st = vm.status
+  return (
+    <>
+      {st.state === 'needs-choice' && (
+        <div className="row wrap mt" style={{ gap: 8 }}>
+          <button className="btn primary" disabled={vm.busy} onClick={vm.keepRemote}><Download size={15} /> Garder celles de {target}</button>
+          <button className="btn" disabled={vm.busy} onClick={vm.keepLocal}><CloudUpload size={15} /> Garder celles de cet appareil</button>
+        </div>
+      )}
+      {st.hasReplacedBackup && <button className="btn ghost mt" onClick={vm.downloadReplaced}><Download size={15} /> Données remplacées (copie)</button>}
+    </>
+  )
+}
+
+export function AccountCard() {
+  const vm = useAccountViewModel()
+  const sync = useSyncViewModel()
+  if (!vm.available) return null
+  const label = syncLabel(vm.status)
+  return (
+    <Card title={<span className="row"><UserRound size={16} /> Compte FootProg</span>} style={{ marginBottom: 16 }}
+      sub="Tes données dans ta base en ligne, sur tous tes appareils et dans le futur client bureau. L'app reste utilisable hors ligne.">
+      <ErrorBox error={vm.error} />
+      {vm.signedIn ? (
+        <>
+          <div className="row wrap" style={{ gap: 8 }}>
+            <span className="tag">Connecté : <b>{vm.account}</b></span>
+            <span className="storage-pill" style={cssVars({ '--c': label.color })}><i />{label.text}</span>
+          </div>
+          {vm.status.message && vm.status.state !== 'error' && <div className="note mt">{vm.status.message}</div>}
+          <FirstSyncChoice vm={sync} target="ton compte" />
+          <div className="row wrap mt" style={{ gap: 8 }}>
+            <button className="btn" disabled={vm.busy || vm.status.state === 'needs-choice'} onClick={vm.syncNow}><RefreshCw size={15} /> Synchroniser maintenant</button>
+            <button className="btn ghost" disabled={vm.busy} onClick={vm.signOut}><LogOut size={15} /> Se déconnecter</button>
+          </div>
+        </>
+      ) : vm.step === 'email' ? (
+        <div className="form">
+          <Field label="Adresse e-mail"><input className="input" type="email" inputMode="email" autoComplete="email" value={vm.email} onChange={(e) => vm.setEmail(e.target.value)} placeholder="toi@exemple.fr" /></Field>
+          <div className="faint">Pas de mot de passe : tu reçois un code à 6 chiffres par e-mail. Le compte est créé à la première connexion ; tes données actuelles y sont envoyées.</div>
+          <div><button className="btn primary" disabled={vm.busy} onClick={vm.sendCode}><Mail size={15} /> Recevoir un code</button></div>
+        </div>
+      ) : (
+        <div className="form">
+          {vm.info && <div className="note">{vm.info}</div>}
+          <Field label="Code reçu par e-mail"><input className="input" inputMode="numeric" autoComplete="one-time-code" value={vm.code} onChange={(e) => vm.setCode(e.target.value)} placeholder="123456" style={{ letterSpacing: '0.2em', fontSize: 20 }} /></Field>
+          <div className="row wrap" style={{ gap: 8 }}>
+            <button className="btn primary" disabled={vm.busy} onClick={vm.verify}><LogIn size={15} /> Se connecter</button>
+            <button className="btn ghost" disabled={vm.busy} onClick={vm.back}>Changer d'adresse</button>
+          </div>
+        </div>
+      )}
+    </Card>
+  )
+}
 
 export function SyncCard() {
   const vm = useSyncViewModel()
   if (!vm.available) return null
   const st = vm.status
   const label = syncLabel(st)
+  if (st.provider === 'supabase') {
+    return vm.config ? (
+      <Card title={<span className="row"><Cloud size={16} /> Synchro GitHub (en pause)</span>} style={{ marginBottom: 16 }}
+        sub="Ton compte FootProg remplace la synchro par dépôt GitHub sur cet appareil.">
+        <button className="btn ghost" disabled={vm.busy} onClick={vm.disconnect}><Unplug size={15} /> Retirer la synchro GitHub</button>
+      </Card>
+    ) : null
+  }
   return (
     <Card title={<span className="row"><Cloud size={16} /> Synchronisation entre appareils</span>} style={{ marginBottom: 16 }}
       sub="Tes données dans un fichier d'un dépôt GitHub privé. L'app reste utilisable hors ligne.">
@@ -21,16 +88,10 @@ export function SyncCard() {
           <span className="storage-pill" style={cssVars({ '--c': label.color })}><i />{label.text}</span>
           <p className="faint">Dépôt <b>{vm.config.owner}/{vm.config.repo}</b> · fichier <b>{vm.config.path}</b>. Synchro automatique : au démarrage, après chaque modification, au retour du réseau et toutes les 2 min.</p>
           {st.message && st.state !== 'error' && <div className="note">{st.message}</div>}
-          {st.state === 'needs-choice' && (
-            <div className="row wrap mt" style={{ gap: 8 }}>
-              <button className="btn primary" disabled={vm.busy} onClick={vm.keepRemote}><Download size={15} /> Garder celles de GitHub</button>
-              <button className="btn" disabled={vm.busy} onClick={vm.keepLocal}><CloudUpload size={15} /> Garder celles de cet appareil</button>
-            </div>
-          )}
+          <FirstSyncChoice vm={vm} target="GitHub" />
           <div className="row wrap mt" style={{ gap: 8 }}>
             <button className="btn" disabled={vm.busy || st.state === 'needs-choice'} onClick={vm.syncNow}><RefreshCw size={15} /> Synchroniser maintenant</button>
             <button className="btn ghost" disabled={vm.busy} onClick={vm.disconnect}><Unplug size={15} /> Déconnecter</button>
-            {st.hasReplacedBackup && <button className="btn ghost" onClick={vm.downloadReplaced}><Download size={15} /> Données remplacées (copie)</button>}
           </div>
         </>
       ) : (

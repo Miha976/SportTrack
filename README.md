@@ -57,6 +57,8 @@ Une fois ouverte une première fois, l'app fonctionne **hors ligne** (service wo
 | PWA / navigateur | IndexedDB de l'appareil (hors ligne) |
 | Rien de disponible | Mémoire (non conservé, signalé dans l'app) |
 
+**Compte FootProg (Supabase)** — onglet **Réglages** → *Compte FootProg* : e-mail, puis code à 6 chiffres reçu par e-mail (pas de mot de passe). Les données de l'appareil sont envoyées dans les tables Supabase à la première connexion, puis synchronisées comme ci-dessous (même fusion à 3 voies, écarts écrits table par table). L'app reste utilisable hors ligne. Schéma et règles d'accès : `supabase/migrations/`, appliqués automatiquement par l'intégration GitHub de Supabase à chaque push sur `main`. Le compte est prioritaire sur la synchro GitHub.
+
 **Synchronisation entre appareils (GitHub privé)** — onglet **Montre** → *Synchronisation entre appareils* :
 1. Crée un dépôt **privé** vide (ex. `SportTrack-data`).
 2. Crée un jeton *fine-grained* (Settings → Developer settings → Personal access tokens → Fine-grained) limité à ce dépôt, permission **Contents : Read and write**.

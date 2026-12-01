@@ -58,6 +58,7 @@ export function syncLabel(s: ReturnType<typeof syncStatus.get>): { text: string;
     case 'offline': return { text: 'Hors ligne · synchro au retour du réseau', color: '#d28e05' }
     case 'error': return { text: `Erreur de synchro : ${s.message}`, color: '#dc3c3d' }
     case 'needs-choice': return { text: 'Synchro en attente de ton choix', color: '#d28e05' }
+    case 'off': return { text: 'Données sur cet appareil uniquement', color: '#6b778c' }
     default: return { text: 'Données sur cet appareil uniquement', color: '#6b778c' }
   }
 }

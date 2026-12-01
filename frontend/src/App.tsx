@@ -15,13 +15,15 @@ import { WatchPage } from './views/pages/WatchPage'
 import { SettingsPage } from './views/pages/SettingsPage'
 
 // En mode local, l'URL porte un simple #nom (#objectifs, #sommeil…) : compatible fichiers statiques et artefacts.
-const hashToPath = () => '/' + window.location.hash.replace(/^#\/?/, '')
+const hashToPath = () => (window.location.hash.includes('=') ? '/' : '/' + window.location.hash.replace(/^#\/?/, ''))
 
 function HashSync() {
   const loc = useLocation()
   const nav = useNavigate()
   useEffect(() => {
     const name = loc.pathname.replace(/^\//, '')
+    // Un retour de lien de connexion (#access_token=…) est lu puis effacé par Supabase : ne pas y toucher.
+    if (window.location.hash.includes('=')) return
     if (window.location.hash.replace(/^#\/?/, '') !== name) window.location.hash = name
   }, [loc.pathname])
   useEffect(() => {

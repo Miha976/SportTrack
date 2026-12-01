@@ -19,8 +19,10 @@ Source de vérité côté code : `frontend/src/services/contracts.ts` et `fronte
 `FullDataSource` = mobile + bureau (transition). Les implémentations HTTP (FastAPI) et locale sont vérifiées
 à la compilation contre `FullDataSource`.
 
-**Identifiants** : alias `Id` (`number` aujourd'hui). Passage à `string` (uuid) avec Supabase : une ligne
-dans `models/types.ts`, le compilateur signale le reste.
+**Identifiants** : alias `Id` = `number`, stocké en `bigint` dans Supabase. Un appareil peut créer
+l'identifiant lui-même (horodatage × 100 + aléa, < 2^53 donc sûr en JavaScript) : c'est ce qui permet de
+saisir hors ligne puis de synchroniser. Le moteur et le client bureau laissent la séquence de la base
+l'attribuer.
 
 ## Suggestion
 
@@ -53,27 +55,24 @@ Les clients ne modifient que `status` et `status_at`.
 4. Suggestion `new`/`seen` dont la règle ne se déclenche plus → supprimée.
 5. `accepted`/`dismissed` conservées 120 jours (historique pour affiner le moteur).
 
-### Ébauche de table (Supabase / PostgreSQL)
+### Table
 
-```sql
-create table suggestions (
-  id          uuid primary key default gen_random_uuid(),
-  user_id     uuid not null references auth.users(id) on delete cascade,
-  key         text not null,
-  rule        text not null,
-  source      text not null check (source in ('local-rules', 'engine')),
-  category    text not null check (category in ('sleep','load','recovery','program','goal','injury')),
-  priority    text not null check (priority in ('high','normal','low')),
-  title       text not null,
-  reason      text not null,
-  actions     jsonb not null default '[]',
-  metrics     jsonb not null default '{}',
-  created_at  timestamptz not null default now(),
-  valid_until date,
-  status      text not null default 'new' check (status in ('new','seen','accepted','dismissed')),
-  status_at   timestamptz,
-  unique (user_id, key)
-);
--- RLS : l'utilisateur lit ses suggestions et ne modifie que status/status_at ;
--- le moteur (service_role) insère et met à jour le reste.
-```
+Définie dans `supabase/migrations/20261201150000_initial_schema.sql` (identifiant `bigint`, `user_id`,
+clé unique `(user_id, key)`, RLS par utilisateur). Pour l'instant les règles du client mobile écrivent les
+suggestions avec la session de l'utilisateur ; quand le moteur Python (clé secrète) prendra le relais, la
+politique pourra être resserrée : l'utilisateur ne modifiera plus que `status` et `status_at`.
+
+## Tables Supabase
+
+| Table | Contenu | Correspondance dans l'app |
+|---|---|---|
+| `workouts` | séances réalisées | `Workout` |
+| `sleep_entries` | nuits et siestes (`kind`) — une nuit par jour | `SleepEntry` |
+| `goals`, `goal_measurements` | objectifs et mesures | `Goal.measurements` |
+| `programs`, `program_sessions` | programmes et séances types | `Program.sessions` |
+| `exercises` | bibliothèque commune (lecture seule) + exercices perso | `Exercise` |
+| `suggestions` | suggestions du moteur | `Suggestion` |
+
+Chaque table : `user_id` (rempli automatiquement), `created_at`, `updated_at`, RLS « chaque utilisateur
+ses lignes ». Correspondance état ↔ tables : `frontend/src/services/local/sync/supabaseMapping.ts`.
+Tests du schéma : `supabase/tests/`.

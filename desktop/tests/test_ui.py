@@ -87,3 +87,21 @@ def test_backup_screenshot(app, tmp_path):
     app.processEvents()
     win.grab().save("/tmp/desktop_overview.png")
     assert win.account.text() == "Hors ligne (sauvegarde)"
+
+
+def test_progress_screenshot(app):
+    backup = Path("/tmp/t/latest.json")
+    if not backup.exists():
+        pytest.skip("pas de sauvegarde réelle")
+    vm = SessionViewModel(FakeAuth())
+    win = MainWindow(vm)
+    win.resize(1200, 1500)
+    win.show()
+    vm.open_backup(str(backup))
+    wait(app, lambda: win.root.currentWidget() is win.app_page)
+    win.group.button(1).click()
+    for i in range(4):  # chaque période se calcule sans erreur
+        win.pages.currentWidget().period.button(i).click()
+    win.pages.currentWidget().period.button(0).click()
+    app.processEvents()
+    win.grab().save("/tmp/desktop_progress.png")

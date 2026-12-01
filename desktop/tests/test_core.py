@@ -63,3 +63,15 @@ def test_file_storage_roundtrip(tmp_path):
     assert FileStorage(s.path).get_item("k") == "v"
     s.remove_item("k")
     assert not s.path.exists()
+
+
+def test_goal_without_deadline_and_weekly_metrics():
+    from footprog_desktop.viewmodels.progress import ProgressViewModel
+    ws = [wk(i, T - timedelta(days=i)) for i in range(3)]  # lun 30/11, dim 29/11, sam 28/11 → 2 cette semaine
+    goals = [{"id": 1, "title": "3 séances", "metric": "sessions_count", "period": "week", "direction": "increase",
+              "target_value": 3, "start_date": "2026-11-01", "status": "active"}]
+    vm = ProgressViewModel(today=T)
+    vm.set_dataset(Dataset.from_rows({"workouts": ws, "goals": goals}, "t"))
+    g = vm.goals()[0]
+    assert g.deadline is None and g.current == 2 and g.progress == 66.7
+    assert list(vm.weekly_load().sum(axis=1))[-1] == 600  # semaine du 30/11 : 2 × 300

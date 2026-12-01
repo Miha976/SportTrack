@@ -104,7 +104,9 @@ class OverviewPage(QScrollArea):
 
     def render(self):
         while self.tiles.count():
-            self.tiles.takeAt(0).widget().deleteLater()
+            w = self.tiles.takeAt(0).widget()
+            w.hide()
+            w.deleteLater()
         ds = self.vm.dataset
         if ds is None:
             return

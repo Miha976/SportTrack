@@ -6,7 +6,7 @@ GOOD, WARN, SERIOUS, CRITICAL = "#0aac23", "#fbb315", "#f18a59", "#dc3c3d"
 
 MODULES = {  # clé: (libellé, couleur, disponible)
     "overview": ("Vue d'ensemble", "#a3e635", True),
-    "progress": ("Progression", "#22d3ee", False),
+    "progress": ("Progression", "#22d3ee", True),
     "program": ("Programme", "#60a5fa", False),
     "goals": ("Objectifs", "#fbbf24", False),
     "watch": ("Montre & import", "#f472b6", False),
@@ -35,6 +35,9 @@ QPushButton#primary {{ background: #a3e635; color: #0b0f17; border: none; font-w
 QPushButton#primary:disabled {{ background: {SURFACE3}; color: {TEXT3}; }}
 QLineEdit {{ background: {SURFACE}; border: 1px solid {BORDER_STRONG}; border-radius: 10px; padding: 9px 12px; selection-background-color: #33415a; }}
 QLineEdit:focus {{ border-color: #a3e635; }}
+QPushButton#seg {{ padding: 6px 12px; border-radius: 8px; background: {SURFACE}; color: {TEXT2}; }}
+QPushButton#seg:checked {{ background: {SURFACE3}; color: {TEXT}; border-color: #22d3ee; }}
+QToolTip {{ background: {SURFACE2}; color: {TEXT}; border: 1px solid {BORDER_STRONG}; padding: 6px; }}
 #card {{ background: {SURFACE}; border: 1px solid {BORDER}; border-radius: 16px; }}
 #h1 {{ font-size: 22px; font-weight: 700; }}
 #h2 {{ font-size: 15px; font-weight: 600; }}

@@ -29,7 +29,7 @@ python -m pytest tests        # interface testée hors écran (QT_QPA_PLATFORM=o
 ## Feuille de route
 
 1. Socle : connexion, lecture des tables, vue d'ensemble ✅
-2. Progression : graphiques (charge, ACWR, sommeil, objectifs)
+2. Progression : charge hebdo par type, ratio aigu/chronique, nuits, objectifs ✅
 3. Programme : générateur et édition
 4. Objectifs (création), import montre
 5. Moteur de suggestions (écrit dans la table `suggestions`, lu par le téléphone)

@@ -30,7 +30,9 @@ def frame(table: str, rows: list[dict]) -> pd.DataFrame:
         if c not in df.columns:
             df[c] = None
     for c in DATE_COLUMNS.get(table, []):
-        df[c] = pd.to_datetime(df[c], errors="coerce").dt.date
+        # date Python ou None (jamais NaT, qui ne se compare pas aux dates)
+        df[c] = pd.Series([x.date() if pd.notna(x) else None for x in pd.to_datetime(df[c], errors="coerce")],
+                          index=df.index, dtype=object)
     if table == "sleep_entries":
         df["kind"] = df["kind"].fillna("night")  # anciennes données sans type = nuit
     return df.sort_values("id").reset_index(drop=True) if len(df) else df

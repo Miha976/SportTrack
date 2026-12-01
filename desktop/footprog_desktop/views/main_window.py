@@ -5,10 +5,12 @@ from PySide6.QtWidgets import (QButtonGroup, QHBoxLayout, QLabel, QMainWindow, Q
                                QWidget)
 
 from ..viewmodels.overview import OverviewViewModel
+from ..viewmodels.progress import ProgressViewModel
 from ..viewmodels.session import SessionViewModel
 from . import theme
 from .login import LoginPage
 from .overview import OverviewPage
+from .progress import ProgressPage
 
 
 class Placeholder(QWidget):
@@ -26,6 +28,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.session = session
         self.overview_vm = OverviewViewModel()
+        self.progress_vm = ProgressViewModel()
         self.setWindowTitle("FootProg")
         self.resize(1200, 800)
 
@@ -58,7 +61,8 @@ class MainWindow(QMainWindow):
             b.setStyleSheet(f"QPushButton#nav:checked {{ border-left: 3px solid {color}; }}")
             self.group.addButton(b, i)
             sl.addWidget(b)
-            page = OverviewPage(self.overview_vm) if key == "overview" else Placeholder(label, "À venir.")
+            page = {"overview": lambda: OverviewPage(self.overview_vm), "progress": lambda: ProgressPage(self.progress_vm)}.get(
+                key, lambda: Placeholder(label, "À venir."))()
             self.pages.addWidget(page)
         self.group.idClicked.connect(self.pages.setCurrentIndex)
         self.group.button(0).setChecked(True)
@@ -83,6 +87,7 @@ class MainWindow(QMainWindow):
 
     def _on_data(self, ds):
         self.overview_vm.set_dataset(ds)
+        self.progress_vm.set_dataset(ds)
         online = self.session.email is not None
         self.account.setText(self.session.email if online else "Hors ligne (sauvegarde)")
         self.logout.setText("Se déconnecter" if online else "Fermer la sauvegarde")
@@ -90,4 +95,5 @@ class MainWindow(QMainWindow):
 
     def _on_signed_out(self):
         self.overview_vm.set_dataset(None)
+        self.progress_vm.set_dataset(None)
         self.root.setCurrentWidget(self.login)

@@ -1,0 +1,236 @@
+# Base de connaissances du moteur — thème : charge d'entraînement et semaine type avec match
+# Statut « a_valider » : chaque fiche doit être relue par Chanlang avant d'être exécutée par le moteur.
+# MD = jour de match ; MD-1 = veille ; MD+1 = lendemain.
+
+- id: charge.srpe
+  theme: charge
+  titre: La charge de chaque séance = durée × effort ressenti (sRPE)
+  principe: >
+    La méthode sRPE (minutes × note d'effort sur 10, notée ~30 min après la séance) est la mesure de charge interne
+    la plus utilisée et validée en sport collectif. Sans RPE, le moteur doit deviner : il demande donc la note.
+  chiffres:
+    - "Revue : 36 études ont examiné la validité et la fiabilité de la méthode sRPE (échelle CR-10)."
+  applicable_si: Toute séance enregistrée, matchs compris.
+  faits_requis: [seances_sans_rpe]
+  conditions:
+    - "séance des 3 derniers jours sans RPE"
+  action:
+    type: questionnaire
+    detail: "Demander la note d'effort de la séance (et rappeler : noter l'effort réel, pas sa capacité à résister)."
+  dosage: null
+  contre_indications: null
+  niveau_preuve: A
+  limites: "Mesure subjective ; fiable si on note toujours de la même façon et au même moment."
+  sources:
+    - ref: "Haddad M. et al. Front Neurosci 2017;11:612 (validité de la méthode sRPE)"
+      url: https://www.frontiersin.org/articles/10.3389/fnins.2017.00612/full
+    - ref: "Foster C. Med Sci Sports Exerc 1998;30:1164-1168"
+      url: https://lida.sport-iat.de/ta/Record/4001707?lng=en
+  statut: a_valider
+
+- id: charge.monotonie
+  theme: charge
+  titre: Monotonie et contrainte — des jours faciles vraiment faciles
+  principe: >
+    Une semaine où toutes les journées ont la même charge (monotonie élevée) fatigue plus qu'une semaine contrastée
+    à charge égale. Foster a relié une part importante des maladies d'athlètes au dépassement de seuils individuels
+    de contrainte (charge hebdo × monotonie).
+  chiffres:
+    - "Monotonie = charge quotidienne moyenne ÷ écart-type sur 7 jours (jours de repos compris) ; contrainte = charge hebdo × monotonie."
+    - "Seuil de vigilance courant en pratique : monotonie > 2 (heuristique, à calibrer sur tes données)."
+  applicable_si: Semaines avec plusieurs séances de durée et intensité proches.
+  faits_requis: [charges_quotidiennes_7j]
+  conditions:
+    - "monotonie 7 j > 2 ET au moins 4 jours d'entraînement"
+  action:
+    type: modifier_seance
+    detail: "Transformer une séance moyenne en séance facile (RPE ≤ 3) ou en repos ; garder la séance clé intense."
+  dosage: null
+  contre_indications: null
+  niveau_preuve: C
+  limites: "Étude fondatrice sur 25 athlètes expérimentés ; le seuil de 2 n'est pas validé en football amateur."
+  sources:
+    - ref: "Foster C. Med Sci Sports Exerc 1998;30:1164-1168 (monotonie, contrainte, maladies)"
+      url: https://scilit.com/publications/e31bb6480eb258196e899f1d8de4d3d2
+  statut: a_valider
+
+- id: charge.hausse_brutale
+  theme: charge
+  titre: Éviter les hausses brutales de charge d'une semaine à l'autre
+  principe: >
+    Le consensus du Comité international olympique identifie une mauvaise gestion de la charge, en particulier les
+    changements rapides, comme un facteur de risque majeur de blessure et de maladie. Ce qui compte n'est pas
+    seulement la charge absolue mais sa variation par rapport à ce à quoi le corps est habitué.
+  chiffres:
+    - "Pré-saison en football australien : 40 % des blessures et 42 % des maladies précédées d'un pic de charge."
+    - "Football australien élite : une hausse de plus de 1 250 UA d'une semaine à l'autre → OR 2,58 de blessure."
+  applicable_si: Reprise, semaine avec séance club en plus, programme qui monte en volume.
+  faits_requis: [charge_semaine, charge_moyenne_3_semaines_precedentes]
+  conditions:
+    - "charge prévue ou réalisée cette semaine > 1,3 × moyenne des 3 semaines précédentes → vigilance"
+    - "> 1,5 × moyenne → alerte"
+  action:
+    type: alleger_semaine
+    detail: "Étaler la hausse : retirer ou raccourcir une séance perso pour revenir sous +30 % par rapport à l'habitude."
+  dosage: "Seuils 1,3 / 1,5 alignés sur ceux de l'ACWR (voir charge.acwr) ; à ajuster selon ta tolérance."
+  contre_indications: null
+  niveau_preuve: B
+  limites: "Les seuils chiffrés viennent du sport élite (surtout football australien) ; le principe fait consensus, les nombres exacts non."
+  sources:
+    - ref: "Soligard T. et al. Br J Sports Med 2016;50:1030-1041 (consensus CIO, charge et blessure)"
+      url: https://pubmed.ncbi.nlm.nih.gov/27535989/
+    - ref: "Piggott B., Newton M.J., McGuigan M.R. J Aust Strength Cond 2009;17(3)"
+      url: https://ro.ecu.edu.au/ecuworks/178
+    - ref: "Rogalski B. et al. J Sci Med Sport 2013 (charges et blessures, football australien)"
+      url: https://research.usq.edu.au/item/q43x7/training-and-game-loads-and-injury-risk-in-elite-australian-footballers
+  statut: a_valider
+
+- id: charge.acwr
+  theme: charge
+  titre: Ratio charge aiguë / chronique — signal d'alerte, pas prédiction
+  principe: >
+    Le ratio compare la charge de la dernière semaine à la moyenne des 4 dernières. Une zone 0,8–1,3 a été décrite
+    comme la plus sûre et ≥ 1,5 comme risquée ; le calcul en moyennes pondérées (EWMA) détecte mieux les pics.
+    Mais des analyses plus récentes montrent que le ratio n'apporte pas de vrai pouvoir prédictif et contient des
+    artefacts statistiques. Le moteur l'utilise donc comme indicateur de pic, combiné au bien-être et à la douleur,
+    jamais seul.
+  chiffres:
+    - "Gabbett 2016 : zone 0,8–1,3 associée au risque le plus bas ; ≥ 1,5 associée à un risque accru."
+    - "Murray et al. 2017 : le calcul EWMA est plus sensible pour détecter le risque lié aux pics."
+    - "Impellizzeri et al. 2020 : ni le ratio ni la charge aiguë seule n'améliorent nettement la prédiction (indice c ≈ 0,57 contre 0,5)."
+  applicable_si: Après au moins 4 semaines d'historique (déjà appliqué dans l'appli).
+  faits_requis: [acwr, acwr_ewma, bienetre_tendance, douleur_intensite]
+  conditions:
+    - "ACWR ou ACWR-EWMA ≥ 1,5 → alerte ; 1,3–1,5 → vigilance"
+    - "renforcer l'alerte si le bien-être est en baisse ou si une douleur est signalée"
+  action:
+    type: alleger_semaine
+    detail: "Vigilance : pas de nouvelle séance intense ajoutée. Alerte : remplacer une séance intense par une séance facile."
+  dosage: null
+  contre_indications: null
+  niveau_preuve: C
+  limites: "Indicateur contesté ; à utiliser comme repère de variation de charge, pas comme risque calculé."
+  sources:
+    - ref: "Gabbett T.J. Br J Sports Med 2016;50:273-280 (paradoxe entraînement / prévention)"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4789704/
+    - ref: "Murray N.B. et al. Br J Sports Med 2017;51:749-754 (EWMA)"
+      url: https://research.usq.edu.au/item/q4385/calculating-acute-chronic-workload-ratios-using-exponentially-weighted-moving-averages-provides-a-more-sensitive-indicator-of-injury-likelihood-than-rolling-averages
+    - ref: "Williams S. et al. Br J Sports Med 2017 (proposition EWMA, constantes 7 et 28 j)"
+      url: https://bjsm.bmj.com/lookup/ijlink/YTozOntzOjQ6InBhdGgiO3M6MTQ6Ii9sb29rdXAvaWpsaW5rIjtzOjU6InF1ZXJ5IjthOjQ6e3M6ODoibGlua1R5cGUiO3M6NDoiRlVMTCI7czoxMToiam91cm5hbENvZGUiO3M6ODoiYmpzcG9ydHMiO3M6NToicmVzaWQiO3M6ODoiNTEvMy8yMDkiO3M6NDoiYXRvbSI7czoyNDoiL2Jqc3BvcnRzLzUzLzE2Lzk4OC5hdG9tIjt9czo4OiJmcmFnbWVudCI7czowOiIiO30=
+    - ref: "Impellizzeri F.M. et al. Sports Med 2021;51:581-592 (critique du ratio)"
+      url: https://iris.univr.it/handle/11562/1139126
+  statut: a_valider
+
+- id: charge.sous_charge
+  theme: charge
+  titre: Le sous-entraînement aussi expose — construire une charge chronique
+  principe: >
+    Les athlètes habitués à des charges élevées, construites progressivement, se blessent moins que ceux qui
+    s'entraînent peu puis subissent des pics (match, reprise). Une bonne condition aérobie et de la force
+    protègent contre les variations de charge.
+  chiffres:
+    - "Une charge chronique élevée, une bonne condition aérobie et la force des membres inférieurs semblent atténuer l'effet des pics de charge."
+  applicable_si: Ratio < 0,8 plusieurs semaines de suite, ou semaines sans séance perso avant une période de matchs.
+  faits_requis: [acwr, charge_semaine, seances_7j]
+  conditions:
+    - "ACWR < 0,8 pendant ≥ 10 jours ET pas de blessure ni douleur ≥ 4/10"
+  action:
+    type: modifier_seance
+    detail: "Proposer de remonter progressivement : +1 séance courte ou +10–20 % de durée la semaine suivante."
+  dosage: null
+  contre_indications: "Ne s'applique pas pendant une décharge prévue ni en cas de douleur (voir prev.douleur)."
+  niveau_preuve: C
+  limites: "Données observationnelles, surtout en sport élite."
+  sources:
+    - ref: "Gabbett T.J. Br J Sports Med 2016;50:273-280"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4789704/
+    - ref: "Gabbett T.J. J Athl Train 2020;55:874-884 (charge et blessure : questions pratiques)"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7534940/
+  statut: a_valider
+
+- id: charge.post_match
+  theme: charge
+  titre: 48 à 72 h de récupération après un match
+  principe: >
+    Un match laisse une fatigue neuromusculaire et des dommages musculaires qui mettent 48 à 72 h (parfois plus) à se
+    résorber, même quand on se sent déjà mieux. Pas de séance intense à J+1 et J+2 ; J+1 = récupération active.
+  chiffres:
+    - "Méta-analyse (77 études) : 72 h ne suffisent pas toujours à rétablir tous les marqueurs (dommages musculaires, performance physique)."
+    - "Semi-pros : force maximale −14 % après le match, encore −4 % à 48 h, récupérée à 72 h ; la sensation de fatigue persiste à 72 h."
+  applicable_si: Semaine avec match.
+  faits_requis: [date_dernier_match, seances_prevues]
+  conditions:
+    - "séance intense prévue à MD+1 ou MD+2"
+  action:
+    type: modifier_seance
+    detail: "Remplacer par récupération/mobilité (MD+1) ou séance facile (MD+2), et décaler l'intensité à partir de MD+3."
+  dosage: "MD+1 : 20–30 min faibles (mobilité, vélo/footing très léger)."
+  contre_indications: null
+  niveau_preuve: A
+  limites: "Données surtout sur 90 min de match ; si tu as joué peu de temps, la fatigue est moindre."
+  sources:
+    - ref: "Silva J.R. et al. Sports Med 2018;48:539-583 (fatigue liée au match, méta-analyse)"
+      url: https://pubmed.ncbi.nlm.nih.gov/29098658/
+    - ref: "Etiology and Recovery of Neuromuscular Fatigue following Competitive Soccer Match-Play. Front Physiol 2017;8:831"
+      url: https://pubmed.ncbi.nlm.nih.gov/29118716/
+    - ref: "Nédélec M. et al. Sports Med 2012 (récupération en football, partie I)"
+      url: https://hal-insep.archives-ouvertes.fr/hal-01660950
+  statut: a_valider
+
+- id: charge.microcycle
+  theme: charge
+  titre: Semaine type avec match — l'intensité au milieu, l'affûtage à la fin
+  principe: >
+    Dans les clubs professionnels, la charge (volume et intensité) culmine à MD-4 et MD-3 puis diminue à MD-2 et MD-1
+    pour arriver frais au match. Adapté à l'amateur : séance perso intense au plus tard à MD-3, MD-2 modérée et courte,
+    MD-1 activation légère seulement.
+  chiffres:
+    - "Football pro : intensité et volume les plus élevés à MD-4 et MD-3 ; baisse progressive jusqu'à MD-1."
+  applicable_si: Programme avec jour de match renseigné.
+  faits_requis: [match_day, seances_prevues, jours_club]
+  conditions:
+    - "séance intense prévue à MD-1 ou MD-2 → déplacer"
+    - "séance intense la veille d'un entraînement club → vérifier l'écart (≥ 24 h) ou alléger"
+  action:
+    type: modifier_seance
+    detail: "Déplacer la séance intense vers MD-4/MD-3 ; MD-1 : activation ≤ 20–30 min à faible intensité."
+  dosage: null
+  contre_indications: null
+  niveau_preuve: C
+  limites: "Description de pratiques d'équipes pros (observationnel), pas un essai ; à adapter à tes 2 entraînements club."
+  sources:
+    - ref: "Étude GPS en football pro : intensité et volume maximaux à MD-4 / MD-3 (PMC8919886)"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8919886/
+    - ref: "Quantification de la charge d'une équipe pro de Premier League selon MD-x (LJMU)"
+      url: https://researchonline.ljmu.ac.uk/id/eprint/9011/12/Quantification_of_a_Professional_Football_Team_s.26.pdf
+    - ref: "Revue de microcycle en football élite (affûtage MD-2 / MD-1)"
+      url: https://www.termedia.pl/Characterizing-microcycles-workload-when-combining-two-days-r-nstructure-within-single-training-sessions-during-congested-fixtures-r-nin-an-elite-male-soccer-team,78,51821,1,1.html
+  statut: a_valider
+
+- id: charge.decharge
+  theme: charge
+  titre: Décharge — baisser le volume, garder l'intensité
+  principe: >
+    Pour récupérer sans perdre ses acquis, on réduit le volume (durée, répétitions) tout en gardant l'intensité et
+    la fréquence. Les décharges sont souvent placées toutes les 4 à 8 semaines, ou déclenchées par des signes de fatigue.
+  chiffres:
+    - "Méta-analyse sur l'affûtage : stratégie optimale = 2 semaines, volume réduit de 41–60 %, intensité et fréquence maintenues."
+    - "Recommandation NSCA : décharges planifiées toutes les 4 à 8 semaines, ou réactives selon la fatigue."
+  applicable_si: Semaine de décharge du programme ; ou bien-être en baisse durable malgré une charge stable.
+  faits_requis: [semaine_programme, deload_every, bienetre_tendance]
+  conditions:
+    - "semaine de décharge en cours → volume ≈ 60 % mais séances clés conservées en intensité"
+    - "bien-être en baisse 7 j de suite sans hausse de charge → proposer une décharge anticipée"
+  action:
+    type: decharge
+    detail: "Réduire les durées (déjà fait à 60 % par l'appli) sans transformer les séances intenses en séances lentes."
+  dosage: "Volume −40 à −60 % pendant 1 semaine ; intensité et nombre de séances inchangés."
+  contre_indications: null
+  niveau_preuve: B
+  limites: "Méta-analyse sur l'affûtage en sports d'endurance individuels (nage, vélo, course) ; principe transposé au football."
+  sources:
+    - ref: "Bosquet L. et al. Med Sci Sports Exerc 2007;39:1358-1365"
+      url: https://pubmed.ncbi.nlm.nih.gov/17762369/
+    - ref: "Bell L. et al. Strength Cond J — guide pratique de la décharge (NSCA)"
+      url: https://www.nsca.com/globalassets/certification/rscc/2026-renewal/scj--practical-guide-to-deloading.pdf
+  statut: a_valider

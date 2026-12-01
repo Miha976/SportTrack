@@ -1,0 +1,293 @@
+# Base de connaissances du moteur — thème : prévention des blessures (football)
+# Statut « a_valider » : chaque fiche doit être relue par Chanlang avant d'être exécutée par le moteur.
+# Les textes sont des résumés rédigés, pas des citations ; les chiffres viennent des sources listées.
+
+- id: prev.fifa11plus
+  theme: prevention
+  titre: Échauffement neuromusculaire FIFA 11+ au moins 2 fois par semaine
+  principe: >
+    Un échauffement structuré (course, renforcement, équilibre, pliométrie, 15–20 min) réduit le risque global
+    de blessure chez les footballeurs. L'effet dépend de la régularité : les joueurs assidus sont nettement
+    mieux protégés que ceux qui le font de temps en temps.
+  chiffres:
+    - "Méta-analyse d'essais randomisés : risque global de blessure × 0,75 (IC 95 % 0,57–0,98)."
+    - "Revue systématique : environ 30 % de blessures en moins."
+    - "Joueurs très assidus : 35 % de risque en moins par rapport aux joueurs moyennement assidus."
+  applicable_si: Toute séance perso ou club ; priorité si l'échauffement du club est court ou non structuré.
+  faits_requis: [seances_7j, echauffement_fait]
+  conditions:
+    - "nb séances de la semaine avec échauffement 11+ < 2"
+  action:
+    type: ajouter_echauffement
+    detail: "Ajouter « Échauffement FIFA 11+ (niveau 1→3) » en début de 2 séances perso par semaine."
+  dosage: "15–20 min, ≥ 2 fois/semaine (fréquence des essais), toute la saison ; progresser du niveau 1 au niveau 3."
+  contre_indications: "Douleur aiguë en cours : adapter les exercices concernés (voir prev.douleur)."
+  niveau_preuve: A
+  limites: "Essais surtout chez des jeunes et des amateurs ; l'effet réel baisse si le programme est fait partiellement."
+  sources:
+    - ref: "Thorborg K. et al. Br J Sports Med 2017;51:562-571 (méta-analyse FIFA 11 / 11+)"
+      url: https://pubmed.ncbi.nlm.nih.gov/28087568/
+    - ref: "Sadigursky D. et al. BMC Sports Sci Med Rehabil 2017 (revue systématique FIFA 11+)"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5704377/
+    - ref: "Soligard T. et al. Br J Sports Med 2010;44:787-793 (assiduité et risque)"
+      url: https://bjsm.bmj.com/content/44/11/787.long
+  statut: a_valider
+
+- id: prev.nordic
+  theme: prevention
+  titre: Nordic hamstring dans le programme (ischios)
+  principe: >
+    Les programmes qui incluent l'exercice Nordic divisent environ par deux le taux de blessures aux ischios.
+    Un faible volume suffit à gagner de la force excentrique, ce qui rend l'exercice tenable sur une saison.
+  chiffres:
+    - "Méta-analyse (15 études, 8 459 athlètes) : taux de blessures aux ischios × 0,49 (IC 95 % 0,32–0,74)."
+    - "Méta-analyse sur le volume : adaptations de force comparables entre faible et fort volume après ≥ 6 semaines."
+    - "Essai 2025 : après une phase d'introduction, 4 à 8 répétitions par semaine maintiennent la force gagnée."
+  applicable_si: Toujours ; priorité haute en cas d'antécédent ou de gêne passée aux ischios.
+  faits_requis: [exercices_programme_7j, douleur_ischio, jours_avant_match]
+  conditions:
+    - "aucun exercice « Nordic » dans les séances des 7 derniers jours"
+  action:
+    type: ajouter_exercice
+    detail: "Ajouter Nordic hamstring dans la séance de renforcement la plus éloignée du match."
+  dosage: >
+    Proposition de départ (à ajuster) : introduction 2–4 semaines, 2 séances/semaine, 2–3 séries de 4–6 répétitions
+    lentes ; maintien 1 séance/semaine, 4–8 répétitions au total (volume de maintien testé en 2025).
+  contre_indications: >
+    Gêne ou douleur actuelle aux ischios ≥ 3/10 : pas de Nordic à fond sans avis d'un kiné (préférer une version
+    assistée/amplitude réduite). Les premières séances donnent des courbatures 48–72 h : jamais la veille ou
+    l'avant-veille d'un match au début.
+  niveau_preuve: A
+  limites: "La plupart des essais portent sur des équipes encadrées ; l'efficacité dépend de la régularité."
+  sources:
+    - ref: "van Dyk N., Behan F.P., Whiteley R. Br J Sports Med 2019;53:1362-1370"
+      url: https://bjsm.bmj.com/content/early/2019/02/26/bjsports-2018-100045.long
+    - ref: "Cuthbert M. et al. Sports Med 2020;50:83-99 (volume du Nordic)"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6942028/
+    - ref: "Miura K. et al. Scand J Med Sci Sports 2025;35:e70115 (volume de maintien)"
+      url: https://pubmed.ncbi.nlm.nih.gov/40787947/
+  statut: a_valider
+
+- id: prev.copenhague
+  theme: prevention
+  titre: Exercice de Copenhague pour les adducteurs (pubalgie, aine)
+  principe: >
+    Un seul exercice progressif (Copenhague) renforce les adducteurs et a réduit d'environ 40 % les problèmes
+    d'aine chez des footballeurs semi-professionnels.
+  chiffres:
+    - "Essai randomisé en grappes (35 équipes semi-pro norvégiennes) : risque de problèmes d’aine 41 % plus bas."
+    - "Prévalence moyenne sur la saison : 13,5 % (intervention) contre 21,3 % (contrôle)."
+  applicable_si: Footballeurs, surtout en reprise ou en cas de gêne à l'aine passée.
+  faits_requis: [exercices_programme_7j, douleur_aine]
+  conditions:
+    - "aucun exercice « Copenhague » dans les séances des 7 derniers jours"
+  action:
+    type: ajouter_exercice
+    detail: "Ajouter Copenhague (niveau adapté) dans la séance de renforcement."
+  dosage: "Préparation : 3 fois/semaine pendant 6–8 semaines ; saison : 1 fois/semaine. 3 niveaux de progression."
+  contre_indications: "Douleur à l'aine pendant l'exercice : revenir au niveau inférieur ; douleur persistante → kiné."
+  niveau_preuve: B
+  limites: "Un essai principal (hommes, niveau semi-pro) ; effet mesuré sur les « problèmes » d'aine déclarés."
+  sources:
+    - ref: "Harøy J. et al. Br J Sports Med 2019;53:150-157"
+      url: https://www.ovid.com/journals/bjsme/pdf/10.1136/bjsports-2017-098937~the-adductor-strengthening-programme-prevents-groin-problems
+    - ref: "Ishøi L. et al. Scand J Med Sci Sports 2016;26:1334-1342 (gain de force)"
+      url: https://pubmed.ncbi.nlm.nih.gov/26589483/
+  statut: a_valider
+
+- id: prev.chevilles
+  theme: prevention
+  titre: Travail d'équilibre / proprioception pour les chevilles
+  principe: >
+    L'entraînement proprioceptif (équilibre unipodal, planche, sauts réceptions) réduit les entorses de cheville,
+    avec un effet plus net chez ceux qui ont déjà eu une entorse.
+  chiffres:
+    - "Méta-analyse 2023 (17 études) : risque d'entorse latérale × 0,59 ; effet plus fort après une entorse."
+    - "Méta-analyse 2015 (7 essais, 3 726 participants) : réduction significative, surtout en prévention des récidives."
+    - "Un antécédent d'entorse double environ le risque de récidive, surtout la première année."
+  applicable_si: Priorité haute si antécédent d'entorse de cheville (moins de 12 mois en particulier).
+  faits_requis: [antecedents_blessures, exercices_programme_7j]
+  conditions:
+    - "antécédent d'entorse ET aucun exercice d'équilibre dans les 7 derniers jours"
+  action:
+    type: ajouter_exercice
+    detail: "Ajouter 10 min d'équilibre unipodal / réceptions de sauts dans 2 séances par semaine."
+  dosage: "Proposition de départ (pratique courante, à ajuster) : 2–3 fois/semaine, 10–15 min, pendant 8–12 semaines puis en entretien."
+  contre_indications: "Entorse récente non rééduquée : suivre d'abord la rééducation d'un kiné."
+  niveau_preuve: A
+  limites: "Preuve plus faible en prévention primaire (sans antécédent) ; inclus de toute façon dans le FIFA 11+."
+  sources:
+    - ref: "Clin Rehabil 2023;37:585-602 (interventions préventives, entorse latérale)"
+      url: https://pubmed.ncbi.nlm.nih.gov/36630892/
+    - ref: "Schiftan G.S. et al. J Sci Med Sport 2015;18:238-244"
+      url: https://pubmed.ncbi.nlm.nih.gov/24831756/
+    - ref: "Essai 2BFit (protocole), BMC Musculoskelet Disord 2008"
+      url: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2412867/
+  statut: a_valider
+
+- id: prev.antecedents
+  theme: prevention
+  titre: Les blessures passées guident les priorités de prévention
+  principe: >
+    Une blessure antérieure est l'un des facteurs de risque les plus constants : le risque de récidive au même
+    endroit est fortement augmenté. Le moteur doit connaître tes antécédents pour prioriser les bons exercices.
+  chiffres:
+    - "Football élite suédois : une blessure antérieure aux ischios, à l'aine ou au genou multiplie par ~3 le risque de la même blessure la saison suivante."
+    - "Football islandais : antécédent de claquage aux ischios, OR = 11,6 pour un nouveau claquage."
+  applicable_si: Toujours (questionnaire à remplir une fois, à mettre à jour après chaque blessure).
+  faits_requis: [antecedents_blessures]
+  conditions:
+    - "antécédents non renseignés"
+  action:
+    type: questionnaire
+    detail: "Demander : zones déjà blessées, date, durée d'arrêt, rééducation faite ou non."
+  dosage: "Une fois, puis mise à jour à chaque nouvel épisode."
+  contre_indications: null
+  niveau_preuve: B
+  limites: "Études de cohortes (pas d'essai) ; données souvent déclaratives."
+  sources:
+    - ref: "Hägglund M., Waldén M., Ekstrand J. Br J Sports Med 2006;40:767-772"
+      url: https://www.ovid.com/journals/bjsme/pdf/00002412-200609000-00008~previous-injury-as-a-risk-factor-for-injury-in-elite
+    - ref: "Árnason Á. et al. Am J Sports Med 2004;32(1 Suppl):5S-16S"
+      url: https://pubmed.ncbi.nlm.nih.gov/14754854/
+  statut: a_valider
+
+- id: prev.vitesse
+  theme: prevention
+  titre: S'exposer régulièrement à la vitesse, sans pics
+  principe: >
+    La course à haute vitesse est le mécanisme principal des claquages aux ischios. Mais des expositions régulières
+    et progressives à la vitesse maximale protègent, alors que de grosses variations d'une semaine à l'autre exposent.
+    L'idée : un peu de sprint chaque semaine plutôt que rien en semaine puis tout en match.
+  chiffres:
+    - "Football élite : des expositions régulières à des vitesses proches du maximum et une bonne charge chronique sont associées à moins de blessures ; les pics de course à haute vitesse augmentent le risque."
+  applicable_si: Semaines sans entraînement club rapide ; reprise après une coupure.
+  faits_requis: [seances_7j, categories_7j, douleur_ischio, jours_avant_match]
+  conditions:
+    - "aucune séance appuis/vitesse ni fractionné dans les 7 derniers jours ET match dans ≤ 7 jours"
+  action:
+    type: modifier_seance
+    detail: "Ajouter 4–6 accélérations progressives (20–30 m, de 70 % à 90 %) à la séance la plus éloignée du match."
+  dosage: "1–2 fois/semaine ; récupération complète entre les efforts ; progression de l'intensité sur 2–3 semaines."
+  contre_indications: "Gêne aux ischios ≥ 3/10 ou qui augmente en accélérant : pas de sprint (voir prev.douleur)."
+  niveau_preuve: C
+  limites: "Données observationnelles (football et football gaélique pros) ; transposition à l'amateur raisonnable mais non testée."
+  sources:
+    - ref: "Malone S. et al. J Sci Med Sport 2017, manuscrit accepté (course à haute vitesse et sprint, football)"
+      url: https://core.ac.uk/download/227530911.pdf
+    - ref: "Malone S. et al. (football gaélique, exposition à la vitesse maximale)"
+      url: https://researchonline.ljmu.ac.uk/id/eprint/4138/1/AS_394409515470852%401471045964399_content_1-2.pdf
+  statut: a_valider
+
+- id: prev.sommeil
+  theme: prevention
+  titre: Dormir moins de 8 h de façon chronique s'associe à plus de blessures
+  principe: >
+    Chez les jeunes sportifs, un sommeil chroniquement court (< 8 h) ou fragmenté est associé à plus de blessures.
+    Chez l'adulte, les résultats sont moins homogènes, mais le sommeil reste un levier de récupération reconnu.
+  chiffres:
+    - "Adolescents : < 8 h par nuit → 1,7 fois plus de blessures (IC 95 % 1,0–3,0)."
+    - "Méta-analyse adolescents : OR 1,58 (IC 95 % 1,05–2,37) pour un sommeil chroniquement insuffisant."
+  applicable_si: Moyenne de sommeil basse sur 7 jours, surtout avant une semaine chargée ou un match.
+  faits_requis: [sommeil_moyen_7j, nuits_sous_7h_7j, charge_7j, jours_avant_match]
+  conditions:
+    - "sommeil moyen 7 j < 7 h ET (séance intense prévue dans 48 h OU match dans ≤ 2 jours)"
+  action:
+    type: alleger_seance
+    detail: "Proposer d'alléger la prochaine séance intense (volume −30 %) et viser une nuit plus longue avant le match."
+  dosage: null
+  contre_indications: null
+  niveau_preuve: C
+  limites: "Surtout des études chez des adolescents, sommeil auto-déclaré ; lien de cause à effet non démontré chez l'adulte."
+  sources:
+    - ref: "Milewski M.D. et al. J Pediatr Orthop 2014;34:129-133"
+      url: https://pubmed.ncbi.nlm.nih.gov/25028798/
+    - ref: "Gao B., Dwivedi S., Milewski M.D., Cruz A.I. — méta-analyse, adolescents (2019)"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6446394/
+  statut: a_valider
+
+- id: prev.douleur
+  theme: prevention
+  titre: Douleur pendant l'effort — règle des feux tricolores
+  principe: >
+    Une gêne légère qui se calme vite est compatible avec l'entraînement ; une douleur qui augmente pendant l'effort,
+    modifie la foulée ou dure plusieurs jours impose de réduire et de consulter. Pour un muscle (ischio, adducteur),
+    une douleur nette pendant un sprint est un signal d'arrêt immédiat.
+  chiffres:
+    - "Vert 0–3/10 : continuer si la gêne disparaît dans les 24 h."
+    - "Orange 4–5/10 : réduire l'intensité/volume, pas de sprint ni de Nordic à fond."
+    - "Rouge ≥ 6/10, douleur qui augmente pendant la course, qui modifie la foulée ou qui dure 2–3 jours : arrêter et consulter un kiné ou un médecin."
+  applicable_si: Dès qu'une douleur est saisie (questionnaire) ; en priorité pour les ischios.
+  faits_requis: [douleur_zone, douleur_intensite, douleur_evolution_24h]
+  conditions:
+    - "douleur ≥ 6/10 OU douleur qui augmente pendant l'effort → rouge"
+    - "douleur 4–5/10 → orange"
+  action:
+    type: alerte_consulter
+    detail: "Rouge : retirer sprints et séances intenses, conseiller de consulter. Orange : alléger la prochaine séance."
+  dosage: null
+  contre_indications: null
+  niveau_preuve: C
+  limites: >
+    Modèle validé surtout pour les tendinopathies (Achille, rotule) ; pour les blessures musculaires, c'est une règle
+    de prudence issue de la pratique clinique. Le moteur ne pose jamais de diagnostic.
+  sources:
+    - ref: "Silbernagel K.G. — modèle de suivi de la douleur (tendinopathies), échange publié"
+      url: https://firstprinciplesofmovement.com/?p=3733
+    - ref: "Critères acceptable / à réduire (J Hip Preserv Surg 2017, tableau I)"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5467407/table/hnx012-T1
+    - ref: "Seuils des feux tricolores (0–3 / 4–5 / ≥ 6) proposés par le kiné Tom Goom (article grand public)"
+      url: https://www.wellandgood.com/?p=862003
+  statut: a_valider
+
+- id: prev.bienetre
+  theme: prevention
+  titre: Questionnaire de bien-être quotidien (indice de Hooper)
+  principe: >
+    Quatre notes rapides (qualité du sommeil, stress, fatigue, courbatures) suffisent à suivre la récupération après
+    un match et à repérer une fatigue anormale. C'est simple, gratuit et utile pour ajuster les séances.
+  chiffres:
+    - "Football pro : l'indice de Hooper suit la fatigue des 4 jours post-match avec un meilleur rapport signal/bruit que la variabilité cardiaque."
+  applicable_si: Chaque matin (10 secondes sur le téléphone).
+  faits_requis: [bienetre_sommeil, bienetre_stress, bienetre_fatigue, bienetre_courbatures]
+  conditions:
+    - "bien-être non saisi aujourd'hui"
+    - "score du jour nettement moins bon que ta moyenne des 4 dernières semaines (seuil à calibrer sur tes données)"
+  action:
+    type: questionnaire
+    detail: "Si le score est anormalement mauvais : alléger la séance du jour ou la remplacer par de la récupération."
+  dosage: null
+  contre_indications: null
+  niveau_preuve: B
+  limites: "Outil subjectif ; il prend son sens comparé à TES valeurs habituelles (il faut 3–4 semaines de saisies)."
+  sources:
+    - ref: "Rabbani A. et al. Front Physiol 2019;10:109"
+      url: https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2019.00109/pdf
+    - ref: "Indice de Hooper chez de jeunes footballeurs (suivi d'une saison)"
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9601937/
+  statut: a_valider
+
+- id: prev.problemes_sante
+  theme: prevention
+  titre: Point hebdomadaire sur les gênes (questionnaire OSTRC)
+  principe: >
+    La plupart des problèmes de surcharge n'empêchent pas de jouer et passent inaperçus si on ne compte que les arrêts.
+    Un point hebdomadaire (participation, volume, performance, douleur) par zone les détecte tôt.
+  chiffres:
+    - "Étude de validation : chaque semaine, 39 % des athlètes signalaient un problème de surcharge, 13 % un problème important."
+  applicable_si: Une fois par semaine (ex. lundi).
+  faits_requis: [ostrc_semaine]
+  conditions:
+    - "pas de point hebdomadaire depuis 7 jours"
+    - "gêne signalée 2 semaines de suite au même endroit"
+  action:
+    type: questionnaire
+    detail: "4 questions par zone gênante ; 2 semaines de suite → activer les exercices de prévention de cette zone et conseiller un avis."
+  dosage: null
+  contre_indications: null
+  niveau_preuve: B
+  limites: "Outil de suivi, pas de prévention en soi."
+  sources:
+    - ref: "Clarsen B. et al. Br J Sports Med 2013 (questionnaire OSTRC)"
+      url: https://pubmed.ncbi.nlm.nih.gov/23038786/
+  statut: a_valider

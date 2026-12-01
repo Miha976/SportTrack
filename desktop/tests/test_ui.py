@@ -2,7 +2,7 @@
 from pathlib import Path
 
 import pytest
-from PySide6.QtWidgets import QApplication, QPushButton
+from PySide6.QtWidgets import QApplication, QLabel, QPushButton
 
 from footprog_desktop.models.dataset import Dataset
 from footprog_desktop.viewmodels.session import SessionViewModel
@@ -175,6 +175,9 @@ def test_program_generate_edit_delete(app, monkeypatch):
     for _ in range(50):
         app.processEvents()
     assert page.grid_host.isVisible() and len(page.grid_host.findChildren(QPushButton)) == 7  # un « + » par jour
+    assert p.collective_days == [1, 3] and p.match_day == 6  # calendrier du dialogue gardé
+    tags = [w.text() for w in page.grid_host.findChildren(QLabel) if w.text().startswith("●")]
+    assert sorted(tags) == ["● Club", "● Club", "● Match"]
     win.grab().save("/tmp/desktop_program.png")
 
     # édition d'une séance : durée 45 min

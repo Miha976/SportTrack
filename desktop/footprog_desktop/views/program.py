@@ -4,14 +4,14 @@ from dataclasses import replace
 from datetime import date, timedelta
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import (QAbstractItemView, QDateEdit, QDoubleSpinBox, QFormLayout, QFrame, QGridLayout, QHBoxLayout,
+from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDateEdit, QDoubleSpinBox, QFormLayout, QFrame, QGridLayout, QHBoxLayout,
                                QHeaderView, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton,
                                QScrollArea, QSizePolicy, QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
-from ..models.program import DAYS_SHORT, INTENSITIES, Program, ProgramSession
+from ..models.program import DAYS, DAYS_SHORT, INTENSITIES, Program, ProgramSession
 from ..viewmodels.program import ProgramViewModel
 from . import theme
-from .program_dialogs import GenerateDialog, SessionDialog, from_qdate, to_qdate
+from .program_dialogs import GenerateDialog, SessionDialog, day_checks, from_qdate, to_qdate
 
 
 def _clear(layout):
@@ -104,8 +104,14 @@ class ProgramPage(QScrollArea):
         self.f_weeks = QSpinBox(minimum=1, maximum=52, suffix=" semaines")
         self.f_prog = QDoubleSpinBox(minimum=0, maximum=20, singleStep=1, decimals=1, suffix=" % / semaine")
         self.f_deload = QSpinBox(minimum=0, maximum=12, specialValueText="jamais", prefix="toutes les ", suffix=" semaines")
+        coll_w, self.f_coll = day_checks([])
+        self.f_match = QComboBox()
+        self.f_match.addItem("Pas de match", None)
+        for i, d in enumerate(DAYS):
+            self.f_match.addItem(d.capitalize(), i)
         for label, w in [("Nom", self.f_name), ("Description", self.f_desc), ("Début", self.f_start), ("Durée", self.f_weeks),
-                         ("Progression", self.f_prog), ("Décharge", self.f_deload)]:
+                         ("Progression", self.f_prog), ("Décharge", self.f_deload), ("Entraînements club", coll_w),
+                         ("Jour de match", self.f_match)]:
             form.addRow(label, w)
         self.info.lay.addLayout(form)
         self.status = QLabel(objectName="muted")
@@ -190,7 +196,10 @@ class ProgramPage(QScrollArea):
         self.f_weeks.setValue(p.weeks)
         self.f_prog.setValue(p.progression_pct)
         self.f_deload.setValue(p.deload_every)
-        for w in (self.f_name, self.f_desc, self.f_start, self.f_weeks, self.f_prog, self.f_deload):
+        for i, b in enumerate(self.f_coll):
+            b.setChecked(i in p.collective_days)
+        self.f_match.setCurrentIndex(0 if p.match_day is None else p.match_day + 1)
+        for w in (self.f_name, self.f_desc, self.f_start, self.f_weeks, self.f_prog, self.f_deload, self.f_match, *self.f_coll):
             w.setEnabled(edit)
         today = date.today()
         state = ("en cours" if p.start_date <= today <= p.end_date else "à venir" if today < p.start_date else "terminé")
@@ -212,6 +221,15 @@ class ProgramPage(QScrollArea):
             self.grid.addWidget(QLabel(name, objectName="muted"), 0, d, Qt.AlignmentFlag.AlignHCenter)
             col = QVBoxLayout()
             col.setSpacing(6)
+            fixed = (["match"] if d == p.match_day else []) + (["collectif"] if d in p.collective_days else [])
+            for cat in fixed:
+                label, color = theme.CATEGORIES[cat]
+                tag = QLabel(f"● {'Match' if cat == 'match' else 'Club'}")
+                tag.setToolTip(f"{label} (calendrier fixe, hors programme)")
+                tag.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                tag.setStyleSheet(f"color:{theme.TEXT}; background:{theme.BG2}; border:1px solid {color}; border-radius:8px; padding:6px;")
+                tag.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+                col.addWidget(tag)
             for s in [s for s in p.sessions if s.day_of_week == d]:
                 b = SessionButton(s)
                 b.clicked.connect(lambda s=s: self._edit_session(s))
@@ -227,6 +245,12 @@ class ProgramPage(QScrollArea):
             self.grid.addLayout(col, 1, d)
         for d in range(7):
             self.grid.setColumnStretch(d, 1)
+        warn = p.warnings()
+        if warn:
+            box = QLabel("<br>".join(f"⚠ {w}" for w in warn))
+            box.setWordWrap(True)
+            box.setStyleSheet(f"color:{theme.WARN}; padding-top:6px;")
+            self.grid.addWidget(box, 2, 0, 1, 7)
         self.week.lay.addWidget(self.grid_host)
 
         plan = p.week_plan()
@@ -253,7 +277,8 @@ class ProgramPage(QScrollArea):
         p = self.vm.selected
         return replace(p, name=self.f_name.text().strip() or p.name, description=self.f_desc.text().strip(),
                        start_date=from_qdate(self.f_start.date()), weeks=self.f_weeks.value(),
-                       progression_pct=self.f_prog.value(), deload_every=self.f_deload.value())
+                       progression_pct=self.f_prog.value(), deload_every=self.f_deload.value(),
+                       collective_days=[i for i, b in enumerate(self.f_coll) if b.isChecked()], match_day=self.f_match.currentData())
 
     def _save(self):
         self.vm.save_program(self._form_program())

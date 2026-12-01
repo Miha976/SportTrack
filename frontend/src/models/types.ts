@@ -93,6 +93,9 @@ export interface Program {
   progression_pct: number
   deload_every: number
   active: boolean
+  /** Calendrier fixe du joueur (affiché dans la semaine type) : entraînements club et jour de match. */
+  collective_days?: number[]
+  match_day?: number | null
   sessions: ProgramSession[]
 }
 

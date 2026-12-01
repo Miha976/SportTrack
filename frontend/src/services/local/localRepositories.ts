@@ -103,6 +103,7 @@ export const programRepository: PlanningReader & ProgramAdmin = {
     deactivateOthers()
     const rec: Program = {
       id: newId(), name: r.name, start_date: r.start_date, weeks: r.weeks, progression_pct: 5, deload_every: 4, active: true,
+      collective_days: [...r.collective_days].sort((a, b) => a - b), match_day: r.match_day,
       description: `Généré · niveau ${r.level} · focus : ${r.focus.join(', ')}`, sessions: sessions.map((s) => ({ ...s, id: newId() })),
     }
     S().programs.push(rec)

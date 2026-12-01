@@ -46,10 +46,36 @@ class Program:
     description: str = ""
     sessions: list[ProgramSession] = field(default_factory=list)
     id: int | None = None
+    collective_days: list[int] = field(default_factory=list)  # entraînements club (0 = lundi)
+    match_day: int | None = None
 
     def fields(self) -> dict:
         return {"name": self.name, "description": self.description, "start_date": self.start_date.isoformat(),
-                "weeks": self.weeks, "progression_pct": self.progression_pct, "deload_every": self.deload_every, "active": self.active}
+                "weeks": self.weeks, "progression_pct": self.progression_pct, "deload_every": self.deload_every, "active": self.active,
+                "collective_days": sorted(set(self.collective_days)), "match_day": self.match_day}
+
+    def warnings(self) -> list[str]:
+        """Conflits entre séances intenses et calendrier fixe (mêmes principes que le générateur)."""
+        out = []
+        coll = set(self.collective_days)
+        for s in self.sessions:
+            if s.intensity != "elevee":
+                continue
+            d = s.day_of_week
+            day = DAYS[d].capitalize()
+            if self.match_day is not None and d == (self.match_day - 1) % 7:
+                out.append(f"{day} : séance intense la veille du match — préfère une activation légère.")
+            elif self.match_day is not None and d == (self.match_day + 1) % 7:
+                out.append(f"{day} : séance intense au lendemain du match — c'est un jour de récupération.")
+            elif d == self.match_day or d in coll:
+                out.append(f"{day} : séance intense le même jour qu'un {'match' if d == self.match_day else 'entraînement club'}.")
+            elif (d + 1) % 7 in coll:
+                out.append(f"{day} : séance intense la veille d'un entraînement club — tu y arriveras fatigué.")
+        intense = sorted({s.day_of_week for s in self.sessions if s.intensity == "elevee"})
+        for a in intense:
+            if (a + 1) % 7 in intense:
+                out.append(f"{DAYS[a].capitalize()} et {DAYS[(a + 1) % 7]} : deux séances intenses d'affilée.")
+        return out
 
     @property
     def end_date(self) -> date:
@@ -81,9 +107,12 @@ def programs_from(ds: Dataset) -> list[Program]:
                                    _clean(x["intensity"], "moderee"), _clean(x["content"], ""),
                                    list(_clean(x["exercises"], []) or []), int(x["id"])) for x in rows]
         sessions.sort(key=lambda x: (x.day_of_week, x.id or 0))
+        coll = r.get("collective_days")
+        match = _clean(r.get("match_day"))
         out.append(Program(r["name"], r["start_date"], int(_clean(r["weeks"], 6)), float(_clean(r["progression_pct"], 5)),
                            int(_clean(r["deload_every"], 4)), bool(_clean(r["active"], False)), _clean(r["description"], ""),
-                           sessions, int(r["id"])))
+                           sessions, int(r["id"]), [int(x) for x in coll] if isinstance(coll, (list, tuple)) else [],
+                           int(match) if match is not None else None))
     out.sort(key=lambda x: (not x.active, -(x.id or 0)))
     return out
 
@@ -244,4 +273,5 @@ def generate_week(req: GenerateRequest) -> tuple[list[ProgramSession], list[str]
 def generated_program(req: GenerateRequest) -> tuple[Program, list[str]]:
     sessions, notes = generate_week(req)
     return Program(req.name, req.start_date, req.weeks, 5.0, 4, True,
-                   f"Généré · niveau {req.level} · focus : {', '.join(req.focus)}", sessions), notes
+                   f"Généré · niveau {req.level} · focus : {', '.join(req.focus)}", sessions,
+                   collective_days=sorted(set(req.collective_days)), match_day=req.match_day), notes

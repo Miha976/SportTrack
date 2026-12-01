@@ -12,8 +12,10 @@ await db.exec(`
   grant usage on schema auth to anon, authenticated; grant execute on function auth.uid() to anon, authenticated;
   grant usage on schema public to anon, authenticated;
   insert into auth.users values ('${A}'), ('${B}');`)
-await db.exec(readFileSync(new URL('../migrations/20261201150000_initial_schema.sql', import.meta.url), 'utf8'))
-check('migration appliquée sans erreur', true)
+import { readdirSync } from 'fs'
+const dir = new URL('../migrations/', import.meta.url)
+for (const f of readdirSync(dir).filter((x) => x.endsWith('.sql')).sort()) await db.exec(readFileSync(new URL(f, dir), 'utf8'))
+check('migrations appliquées sans erreur', true)
 const as = async (uid, sql) => {
   await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${uid ?? ''}', false); set role ${uid ? 'authenticated' : 'anon'};`)
   try {
@@ -35,6 +37,10 @@ r = await as(A, `insert into sleep_entries (date, kind, bedtime, duration_min) v
 check('format d’heure invalide refusé', !!r.error)
 r = await as(A, `insert into programs (id, name, start_date) values (500, 'Prépa', '2026-11-30'); insert into program_sessions (id, program_id, day_of_week, category, title) values (501, 500, 2, 'fractionne', '30/30') returning id`)
 check('programme + séance type', !r.error, r.error ?? '')
+r = await as(A, `update programs set collective_days = '{1,4}', match_day = 6 where id = 500 returning collective_days, match_day`)
+check('jours club et match enregistrés avec le programme', JSON.stringify(r.rows?.[0]?.collective_days) === '[1,4]' && r.rows?.[0]?.match_day === 6, r.error ?? '')
+r = await as(A, `update programs set collective_days = '{7}' where id = 500`)
+check('jour club hors 0-6 refusé', !!r.error)
 r = await as(A, `insert into workouts (date, category, duration_min, rpe, program_session_id) values ('2026-12-02', 'fractionne', 40, 8, 501) returning id`)
 check('séance réalisée liée à la séance type', !r.error, r.error ?? '')
 // Isolation

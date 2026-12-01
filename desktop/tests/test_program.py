@@ -107,3 +107,20 @@ def test_writer_create_program_deactivates_others():
     assert (t1, op1) == ("programs", "insert") and row["id"] == pid and row["start_date"] == "2026-12-07"
     assert (t2, op2) == ("program_sessions", "insert") and rows[0]["program_id"] == pid and "id" in rows[0]
     assert (t3, op3, upd) == ("programs", "update", {"active": False}) and ("neq", "id", pid) in conds
+
+
+def test_warnings_for_intense_sessions():
+    p = Program("p", date(2026, 12, 2), collective_days=[1, 4], match_day=6, sessions=[
+        ProgramSession(3, "fractionne", "30/30", 40, "elevee"),   # jeudi, veille du club
+        ProgramSession(5, "appuis", "sprints", 30, "elevee"),     # samedi, veille du match
+        ProgramSession(0, "recuperation", "récup", 25, "faible")])
+    w = p.warnings()
+    assert any(x.startswith("Jeudi") and "veille d'un entraînement club" in x for x in w)
+    assert any(x.startswith("Samedi") and "veille du match" in x for x in w)
+    assert len(w) == 2
+
+
+def test_generated_program_keeps_schedule():
+    from footprog_desktop.models.program import generated_program
+    p, _ = generated_program(GenerateRequest("x", date(2026, 12, 2), available_days=[0, 2, 3, 5], collective_days=[4, 1], match_day=6))
+    assert p.collective_days == [1, 4] and p.match_day == 6 and p.fields()["collective_days"] == [1, 4]

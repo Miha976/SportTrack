@@ -13,7 +13,7 @@ export const COLUMNS = {
   exercises: ['id', 'name', 'category', 'description', 'default_sets', 'default_reps', 'default_duration_s', 'is_custom'],
   goals: ['id', 'title', 'metric', 'category', 'period', 'direction', 'target_value', 'baseline_value', 'unit', 'start_date', 'deadline', 'status'],
   goal_measurements: ['id', 'goal_id', 'date', 'value', 'note'],
-  programs: ['id', 'name', 'description', 'start_date', 'weeks', 'progression_pct', 'deload_every', 'active'],
+  programs: ['id', 'name', 'description', 'start_date', 'weeks', 'progression_pct', 'deload_every', 'active', 'collective_days', 'match_day'],
   program_sessions: ['id', 'program_id', 'day_of_week', 'category', 'title', 'duration_min', 'intensity', 'content', 'exercises'],
   workouts: ['id', 'date', 'category', 'title', 'duration_min', 'distance_km', 'avg_hr', 'max_hr', 'calories', 'rpe', 'notes', 'source', 'external_id', 'program_session_id', 'details'],
   sleep_entries: ['id', 'date', 'kind', 'bedtime', 'wake_time', 'duration_min', 'quality', 'deep_min', 'rem_min', 'light_min', 'awake_min', 'awakenings', 'resting_hr', 'hrv_ms', 'source'],
@@ -30,7 +30,7 @@ const DEFAULTS: Partial<Record<TableName, Record<string, unknown>>> = {
   workouts: { source: 'manuel', notes: '', title: '', details: {} },
   goal_measurements: { note: '' },
   program_sessions: { exercises: [], content: '' },
-  programs: { description: '' },
+  programs: { description: '', collective_days: [] },
   goals: { unit: '' },
   exercises: { description: '' },
 }

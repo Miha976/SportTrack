@@ -8,6 +8,7 @@ from ..models.dataset import Dataset
 from ..services.auth import AuthService
 from ..services.sources import BackupFileSource, DataSource, SupabaseSource
 from ..services.tasks import run_async
+from ..services.writer import SupabaseWriter, Writer
 
 
 class SessionViewModel(QObject):
@@ -24,6 +25,7 @@ class SessionViewModel(QObject):
         self.dataset: Dataset | None = None
         self.source: DataSource | None = None
         self.email: str | None = None
+        self.writer_factory = lambda: SupabaseWriter(self.auth)
 
     @property
     def auth(self) -> AuthService:
@@ -78,6 +80,24 @@ class SessionViewModel(QObject):
     def reload(self) -> None:
         if self.source:
             self._run(self.source.load, self._on_data)
+
+    # ----- écritures (compte uniquement)
+    @property
+    def can_write(self) -> bool:
+        return self.email is not None
+
+    def write(self, fn, on_done=None) -> None:
+        """Applique fn(writer) en arrière-plan puis recharge les données."""
+        if not self.can_write:
+            self.error.emit("Hors ligne : connecte-toi à ton compte pour modifier")
+            return
+        writer: Writer = self.writer_factory()
+
+        def done(r):
+            if on_done:
+                on_done(r)
+            self.reload()
+        self._run(lambda: fn(writer), done)
 
     def _on_signed_in(self, email: str) -> None:
         self.email = email

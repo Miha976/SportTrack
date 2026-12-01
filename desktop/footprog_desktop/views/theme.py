@@ -7,7 +7,7 @@ GOOD, WARN, SERIOUS, CRITICAL = "#0aac23", "#fbb315", "#f18a59", "#dc3c3d"
 MODULES = {  # clé: (libellé, couleur, disponible)
     "overview": ("Vue d'ensemble", "#a3e635", True),
     "progress": ("Progression", "#22d3ee", True),
-    "program": ("Programme", "#60a5fa", False),
+    "program": ("Programme", "#60a5fa", True),
     "goals": ("Objectifs", "#fbbf24", False),
     "watch": ("Montre & import", "#f472b6", False),
 }
@@ -33,8 +33,8 @@ QPushButton {{ background: {SURFACE2}; border: 1px solid {BORDER_STRONG}; border
 QPushButton:hover {{ background: {SURFACE3}; }}
 QPushButton#primary {{ background: #a3e635; color: #0b0f17; border: none; font-weight: 600; }}
 QPushButton#primary:disabled {{ background: {SURFACE3}; color: {TEXT3}; }}
-QLineEdit {{ background: {SURFACE}; border: 1px solid {BORDER_STRONG}; border-radius: 10px; padding: 9px 12px; selection-background-color: #33415a; }}
-QLineEdit:focus {{ border-color: #a3e635; }}
+QLineEdit, QSpinBox, QDoubleSpinBox, QDateEdit, QComboBox, QPlainTextEdit {{ background: {SURFACE}; border: 1px solid {BORDER_STRONG}; border-radius: 10px; padding: 7px 10px; selection-background-color: #33415a; }}
+QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QDateEdit:focus, QComboBox:focus, QPlainTextEdit:focus {{ border-color: #a3e635; }}
 QPushButton#seg {{ padding: 6px 12px; border-radius: 8px; background: {SURFACE}; color: {TEXT2}; }}
 QPushButton#seg:checked {{ background: {SURFACE3}; color: {TEXT}; border-color: #22d3ee; }}
 QToolTip {{ background: {SURFACE2}; color: {TEXT}; border: 1px solid {BORDER_STRONG}; padding: 6px; }}
@@ -48,6 +48,9 @@ QToolTip {{ background: {SURFACE2}; color: {TEXT}; border: 1px solid {BORDER_STR
 QTableWidget {{ background: {SURFACE}; border: none; gridline-color: transparent; alternate-background-color: {BG2}; }}
 QHeaderView::section {{ background: {SURFACE}; color: {TEXT3}; border: none; border-bottom: 1px solid {BORDER}; padding: 6px; font-weight: 600; }}
 QTableWidget::item {{ padding: 6px; border-bottom: 1px solid {BORDER}; }}
+QCheckBox {{ spacing: 6px; }}
+QListWidget {{ background: {SURFACE}; border: 1px solid {BORDER_STRONG}; border-radius: 10px; }}
+QComboBox QAbstractItemView {{ background: {SURFACE2}; selection-background-color: {SURFACE3}; }}
 QScrollArea {{ border: none; background: transparent; }}
 QScrollBar:vertical {{ background: transparent; width: 10px; }}
 QScrollBar::handle:vertical {{ background: {BORDER_STRONG}; border-radius: 5px; min-height: 30px; }}

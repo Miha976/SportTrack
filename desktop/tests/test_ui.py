@@ -2,7 +2,7 @@
 from pathlib import Path
 
 import pytest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QPushButton
 
 from footprog_desktop.models.dataset import Dataset
 from footprog_desktop.viewmodels.session import SessionViewModel
@@ -105,3 +105,118 @@ def test_progress_screenshot(app):
     win.pages.currentWidget().period.button(0).click()
     app.processEvents()
     win.grab().save("/tmp/desktop_progress.png")
+
+
+class MemoryStore:
+    """Base en mémoire qui sert à la fois de source de données et d'écrivain (remplace Supabase)."""
+
+    def __init__(self):
+        self.rows = {"programs": [], "program_sessions": []}
+
+    def load(self):
+        return Dataset.from_rows({k: [dict(r) for r in v] for k, v in self.rows.items()}, "compte test")
+
+    def create_program(self, p):
+        from footprog_desktop.services.writer import new_id
+        pid = new_id()
+        if p.active:
+            for r in self.rows["programs"]:
+                r["active"] = False
+        self.rows["programs"].append({"id": pid, **p.fields()})
+        for s in p.sessions:
+            self.rows["program_sessions"].append({"id": new_id(), "program_id": pid, **s.row()})
+        return pid
+
+    def update_program(self, p):
+        if p.active:
+            for r in self.rows["programs"]:
+                r["active"] = False
+        r = next(r for r in self.rows["programs"] if r["id"] == p.id)
+        r.update(p.fields())
+
+    def delete_program(self, pid):
+        self.rows["programs"] = [r for r in self.rows["programs"] if r["id"] != pid]
+        self.rows["program_sessions"] = [r for r in self.rows["program_sessions"] if r["program_id"] != pid]
+
+    def save_session(self, pid, s):
+        from footprog_desktop.services.writer import new_id
+        if s.id is None:
+            self.rows["program_sessions"].append({"id": new_id(), "program_id": pid, **s.row()})
+        else:
+            next(r for r in self.rows["program_sessions"] if r["id"] == s.id).update(s.row())
+
+    def delete_session(self, sid):
+        self.rows["program_sessions"] = [r for r in self.rows["program_sessions"] if r["id"] != sid]
+
+
+def test_program_generate_edit_delete(app, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+    from footprog_desktop.views.program_dialogs import GenerateDialog, SessionDialog
+    store = MemoryStore()
+    vm = SessionViewModel(FakeAuth())
+    vm.email = "moi@test.fr"
+    vm.source = store
+    vm.writer_factory = lambda: store
+    win = MainWindow(vm)
+    win.resize(1280, 1400)
+    win.show()
+    vm.reload()
+    wait(app, lambda: win.root.currentWidget() is win.app_page)
+    win.group.button(2).click()
+    page = win.pages.currentWidget()
+    assert page.empty.isVisible()
+
+    # génération : on accepte le dialogue tel quel (lun/mer/ven libres, club mar/jeu, match dim)
+    monkeypatch.setattr(GenerateDialog, "exec", lambda self: True)
+    page.gen_btn.click()
+    wait(app, lambda: len(win.program_vm.programs) == 1)
+    p = win.program_vm.selected
+    assert p.active and [s.day_of_week for s in p.sessions] == [0, 0, 2, 4, 4]  # compléments greffés lun/ven
+    for _ in range(50):
+        app.processEvents()
+    assert page.grid_host.isVisible() and len(page.grid_host.findChildren(QPushButton)) == 7  # un « + » par jour
+    win.grab().save("/tmp/desktop_program.png")
+
+    # édition d'une séance : durée 45 min
+    s0 = p.sessions[0]
+
+    def edit(self):
+        self.duration.setValue(45)
+        return True
+    monkeypatch.setattr(SessionDialog, "exec", edit)
+    page._edit_session(s0)
+    wait(app, lambda: win.program_vm.selected.sessions[0].duration_min == 45)
+
+    # suppression d'une séance
+    monkeypatch.setattr(SessionDialog, "exec", lambda self: SessionDialog.REMOVE)
+    page._edit_session(win.program_vm.selected.sessions[0])
+    wait(app, lambda: len(win.program_vm.selected.sessions) == 4)
+
+    # duplication (inactive), puis activation de la copie → l'original devient inactif
+    page.dup_btn.click()
+    wait(app, lambda: len(win.program_vm.programs) == 2)
+    copy = next(x for x in win.program_vm.programs if x.name.endswith("(copie)"))
+    assert not copy.active and len(copy.sessions) == 4
+    win.program_vm.select(copy.id)
+    page.active_btn.click()
+    wait(app, lambda: win.program_vm.programs[0].id == copy.id and win.program_vm.programs[0].active)
+    assert sum(x.active for x in win.program_vm.programs) == 1
+
+    # suppression du programme
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    page.del_btn.click()
+    wait(app, lambda: len(win.program_vm.programs) == 1)
+
+
+def test_program_readonly_offline(app):
+    backup = Path("/tmp/t/latest.json")
+    if not backup.exists():
+        pytest.skip("pas de sauvegarde réelle")
+    vm = SessionViewModel(FakeAuth())
+    win = MainWindow(vm)
+    win.show()
+    vm.open_backup(str(backup))
+    wait(app, lambda: win.root.currentWidget() is win.app_page)
+    win.group.button(2).click()
+    page = win.pages.currentWidget()
+    assert page.readonly.isVisible() and not page.gen_btn.isEnabled()

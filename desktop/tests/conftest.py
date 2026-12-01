@@ -4,3 +4,7 @@ from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from PySide6.QtCore import QLocale  # noqa: E402
+
+QLocale.setDefault(QLocale(QLocale.Language.French, QLocale.Country.France))

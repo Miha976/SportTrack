@@ -3,6 +3,10 @@ import { catMeta, CATEGORIES, RPE_LABEL } from '../../models/catalog'
 import { fmtDate, fmtMinutes, fmtPace } from '../../models/dates'
 import type { Category, Workout } from '../../models/types'
 import { useSessionsViewModel } from '../../viewmodels/useSessionsViewModel'
+import { useEffect } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { UI_LITE } from '../../config/ui'
+import { consumeQuickAction } from '../components/QuickAdd'
 import { MODULE_ICON } from '../layout/AppLayout'
 import { confirmThen } from '../components/confirm'
 import { Card, CategoryBadge, cssVars, Empty, ErrorBox, Field, Modal, ModulePage, NumInput, Skeleton } from '../components/ui'
@@ -12,18 +16,24 @@ type VM = ReturnType<typeof useSessionsViewModel>
 
 export function SessionsPage() {
   const vm = useSessionsViewModel()
+  const loc = useLocation()
+  const nav = useNavigate()
+  useEffect(() => {
+    if (consumeQuickAction(loc.state, () => nav(loc.pathname, { replace: true, state: null })) === 'workout') vm.openCreate()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   return (
     <ModulePage module="sessions" icon={MODULE_ICON.sessions(16)} title="Journal des séances"
       subtitle="Tout ce que tu fais : séances perso, club, matchs. Le ressenti (RPE) sert à calculer ta charge d'entraînement."
       actions={<button className="btn primary" onClick={() => vm.openCreate()}><Plus size={16} /> Nouvelle séance</button>}>
       <ErrorBox error={vm.error} />
-      <div className="row wrap" style={{ gap: 6 }}>
+      {!UI_LITE && <div className="row wrap" style={{ gap: 6 }}>
         <button className={`chip ${vm.filter === null ? 'on' : ''}`} onClick={() => vm.setFilter(null)}>Toutes</button>
         {CATEGORIES.map((c) => (
           <button key={c.key} className={`chip ${vm.filter === c.key ? 'on' : ''}`} style={cssVars({ '--c': c.color })} onClick={() => vm.setFilter(c.key)}>{c.emoji} {c.label}</button>
         ))}
-      </div>
-      <div className="kpi-inline mt"><span><b>{vm.totals.count}</b> séances</span><span><b>{fmtMinutes(vm.totals.minutes)}</b> au total</span>{vm.totals.km > 0 && <span><b>{vm.totals.km.toFixed(1)}</b> km</span>}</div>
+      </div>}
+      <div className="kpi-inline mt">{UI_LITE && <span>14 derniers jours :</span>}<span><b>{vm.totals.count}</b> séances</span><span><b>{fmtMinutes(vm.totals.minutes)}</b> au total</span>{vm.totals.km > 0 && <span><b>{vm.totals.km.toFixed(1)}</b> km</span>}</div>
 
       {vm.loading && !vm.grouped.length && <div className="mt"><Skeleton h={300} /></div>}
       {!vm.loading && vm.grouped.length === 0 && <Card className="mt"><Empty icon="📒" title="Aucune séance enregistrée"><button className="btn primary" onClick={() => vm.openCreate()}>Ajouter ma première séance</button></Empty></Card>}
@@ -86,15 +96,18 @@ function WorkoutEditor({ vm }: { vm: VM }) {
           <Field label="Date"><input className="input" type="date" value={f.date} onChange={(ev) => vm.updateForm({ date: ev.target.value })} /></Field>
           <Field label="Titre"><input className="input" value={f.title} placeholder={catMeta(f.category).label} onChange={(ev) => vm.updateForm({ title: ev.target.value })} /></Field>
         </div>
-        <div className="three">
-          <Field label="Durée (min)"><NumInput value={f.duration_min} onChange={(v) => vm.updateForm({ duration_min: v ?? 0 })} /></Field>
-          <Field label="Distance (km)"><NumInput value={f.distance_km} step={0.01} onChange={(v) => vm.updateForm({ distance_km: v })} /></Field>
-          <Field label="Calories"><NumInput value={f.calories} onChange={(v) => vm.updateForm({ calories: v })} /></Field>
-        </div>
-        <div className="two">
-          <Field label="FC moyenne (bpm)"><NumInput value={f.avg_hr} onChange={(v) => vm.updateForm({ avg_hr: v })} /></Field>
-          <Field label="FC max (bpm)"><NumInput value={f.max_hr} onChange={(v) => vm.updateForm({ max_hr: v })} /></Field>
-        </div>
+        <Field label="Durée (min)"><NumInput value={f.duration_min} onChange={(v) => vm.updateForm({ duration_min: v ?? 0 })} /></Field>
+        <details open={!UI_LITE || undefined}>
+          <summary className="muted" style={{ cursor: 'pointer' }}>Distance, cardio, calories (optionnel — importés de la montre sur la version bureau)</summary>
+          <div className="form mt">
+            <div className="three">
+              <Field label="Distance (km)"><NumInput value={f.distance_km} step={0.01} onChange={(v) => vm.updateForm({ distance_km: v })} /></Field>
+              <Field label="FC moyenne (bpm)"><NumInput value={f.avg_hr} onChange={(v) => vm.updateForm({ avg_hr: v })} /></Field>
+              <Field label="FC max (bpm)"><NumInput value={f.max_hr} onChange={(v) => vm.updateForm({ max_hr: v })} /></Field>
+            </div>
+            <Field label="Calories"><NumInput value={f.calories} onChange={(v) => vm.updateForm({ calories: v })} /></Field>
+          </div>
+        </details>
         <Field label={`Ressenti de l'effort (RPE) : ${rpe}/10 — ${RPE_LABEL[rpe]}`}>
           <input type="range" min={1} max={10} value={rpe} onChange={(ev) => vm.updateForm({ rpe: Number(ev.target.value) })} />
         </Field>

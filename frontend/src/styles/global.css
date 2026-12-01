@@ -268,3 +268,8 @@ input[type=range] { accent-color: var(--accent); width: 100%; }
 .insight-icon { color: var(--c); display: inline-grid; }
 .insight ul { margin: 0; padding-left: 18px; color: var(--text-2); font-size: 14px; line-height: 1.55; }
 .insight li + li { margin-top: 3px; }
+
+/* ---------- Saisie rapide (version mobile) ---------- */
+.quick-add { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.quick-add .btn { flex-direction: column; gap: 4px; padding: 10px 4px; font-size: 12.5px; min-height: 58px; }
+.week .pill { cursor: pointer; }

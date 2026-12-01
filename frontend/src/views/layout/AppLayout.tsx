@@ -1,7 +1,8 @@
-import { Activity, BedDouble, CalendarDays, Dumbbell, Goal, HeartPulse, LayoutDashboard, LineChart, Watch } from 'lucide-react'
+import { Activity, BedDouble, CalendarDays, Dumbbell, Goal, HeartPulse, LayoutDashboard, LineChart, Settings, Watch } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
-import { MODULES, type ModuleKey } from '../../models/catalog'
+import { visibleModules, type ModuleKey } from '../../models/catalog'
+import { UI_LITE } from '../../config/ui'
 import { dataRepository, IS_LOCAL } from '../../services/repositories'
 import { cssVars } from '../components/ui'
 import { syncLabel, useSyncStatus } from '../../viewmodels/useSyncViewModel'
@@ -15,6 +16,7 @@ export const MODULE_ICON: Record<ModuleKey, (size?: number) => ReactNode> = {
   sleep: (s = 18) => <BedDouble size={s} />,
   progress: (s = 18) => <LineChart size={s} />,
   watch: (s = 18) => <Watch size={s} />,
+  settings: (s = 18) => <Settings size={s} />,
 }
 
 /**
@@ -38,11 +40,12 @@ export function AppLayout() {
   const key = useRemountKey()
   const sync = useSyncStatus()
   const label = syncLabel(sync)
+  const modules = visibleModules(UI_LITE, IS_LOCAL)
   return (
     <div className="app">
       <aside className="sidebar">
         <div className="brand"><span className="brand-logo"><Activity size={20} /></span>FootProg</div>
-        {MODULES.map((m) => (
+        {modules.map((m) => (
           <NavLink key={m.key} to={m.path} end={m.path === '/'} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} style={cssVars({ '--c': m.color })}>
             <span className="dot">{MODULE_ICON[m.key]()}</span>{m.label}
           </NavLink>
@@ -51,7 +54,7 @@ export function AppLayout() {
       </aside>
       <main className="main" key={key}><Outlet /></main>
       <nav className="bottom-nav" aria-label="Navigation">
-        {MODULES.map((m) => (
+        {modules.map((m) => (
           <NavLink key={m.key} to={m.path} end={m.path === '/'} className={({ isActive }) => (isActive ? 'active' : '')} style={cssVars({ '--c': m.color })}>
             {MODULE_ICON[m.key](20)}{m.short}
           </NavLink>

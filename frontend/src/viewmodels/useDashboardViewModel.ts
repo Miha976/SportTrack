@@ -1,6 +1,6 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { addDays, mondayOf, todayISO } from '../models/dates'
-import type { PlannedSession } from '../models/types'
+import type { PlannedSession, WorkoutInput } from '../models/types'
 import { statsRepository, workoutRepository } from '../services/repositories'
 import { defaultRpe } from './workoutDefaults'
 import { useCommand, useResource } from './useResource'
@@ -18,17 +18,24 @@ export function useDashboardViewModel() {
     })
   }, [d])
 
-  /** Valide une séance planifiée en un clic (durée prévue, RPE par défaut). */
-  const markDone = (p: PlannedSession) =>
+  const [selected, select] = useState<PlannedSession | null>(null)
+
+  /** Enregistre une séance prévue comme faite (valeurs prévues, ajustables via `patch`). */
+  const logPlanned = (p: PlannedSession, patch: Partial<WorkoutInput> = {}) =>
     cmd.run(async () => {
       const ps = p.program_session
       await workoutRepository.create({
         date: p.date, category: ps.category, title: ps.title, duration_min: p.scaled_duration_min,
         distance_km: null, avg_hr: null, max_hr: null, calories: null, rpe: defaultRpe(ps.intensity),
-        notes: '', program_session_id: ps.id, details: {},
+        notes: '', program_session_id: ps.id, details: {}, ...patch,
       })
+      select(null)
       await res.reload()
     })
 
-  return { data: d, reload: res.reload, loading: res.loading, error: res.error ?? cmd.error, weekDays, markDone, busy: cmd.busy }
+  return {
+    data: d, reload: res.reload, loading: res.loading, error: res.error ?? cmd.error, busy: cmd.busy,
+    weekDays, selected, select, logPlanned,
+    markDone: (p: PlannedSession) => logPlanned(p),
+  }
 }

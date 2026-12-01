@@ -1,3 +1,7 @@
+import { useEffect } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { UI_LITE } from '../../config/ui'
+import { consumeQuickAction } from '../components/QuickAdd'
 import { Archive, CheckCircle2, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -14,21 +18,32 @@ const ACCENT = '#fbbf24'
 
 export function GoalsPage() {
   const vm = useGoalsViewModel()
+  const loc = useLocation()
+  const nav = useNavigate()
+  // Saisie rapide « Mesure » : place le curseur dans la première mesure manuelle.
+  useEffect(() => {
+    if (consumeQuickAction(loc.state, () => nav(loc.pathname, { replace: true, state: null })) === 'measure') {
+      setTimeout(() => (document.querySelector('.goal-measure input[type=number]') as HTMLInputElement | null)?.focus(), 400)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const tabs: { value: GoalTab; label: string }[] = [
     { value: 'active', label: `En cours (${vm.counts.active})` },
     { value: 'done', label: `Atteints (${vm.counts.done})` },
-    { value: 'archived', label: `Archivés (${vm.counts.archived})` },
+    ...(UI_LITE ? [] : [{ value: 'archived' as const, label: `Archivés (${vm.counts.archived})` }]),
   ]
   return (
     <ModulePage module="goals" icon={MODULE_ICON.goals(16)}
       subtitle="Fixe des objectifs mesurables : automatiques (calculés depuis tes séances et ton sommeil) ou manuels (tests : VMA, sprint, contrôles au mur…)."
-      actions={<button className="btn primary" onClick={vm.openCreate}><Plus size={16} /> Nouvel objectif</button>}>
+      actions={UI_LITE ? undefined : <button className="btn primary" onClick={vm.openCreate}><Plus size={16} /> Nouvel objectif</button>}>
       <ErrorBox error={vm.error} />
       <Seg value={vm.tab} options={tabs} onChange={vm.setTab} />
       <div className="grid g-2 mt">
         {vm.loading && !vm.goals.length && <><Skeleton h={180} /><Skeleton h={180} /></>}
         {!vm.loading && vm.goals.length === 0 && (
-          <Card className="span-2"><Empty icon="🎯" title="Aucun objectif ici">{vm.tab === 'active' && <button className="btn primary" onClick={vm.openCreate}>Créer mon premier objectif</button>}</Empty></Card>
+          <Card className="span-2"><Empty icon="🎯" title="Aucun objectif ici">{vm.tab === 'active' && (UI_LITE
+            ? <span className="faint">Les objectifs se créent sur la version bureau. En attendant : Réglages → « Afficher tous les modules ».</span>
+            : <button className="btn primary" onClick={vm.openCreate}>Créer mon premier objectif</button>)}</Empty></Card>
         )}
         {vm.goals.map((g) => <GoalCard key={g.id} g={g} vm={vm} />)}
       </div>
@@ -49,7 +64,7 @@ function GoalCard({ g, vm }: { g: Goal; vm: VM }) {
     <Card accent={g.status === 'active'}
       title={<span className="row">{g.status === 'done' && <CheckCircle2 size={17} color="#4ade80" />}{g.title}</span>}
       sub={<>{METRIC_LABEL[g.metric]}{g.metric !== 'manual' && ` · ${g.period === 'week' ? 'cette semaine' : 'depuis le début'}`}{g.deadline && ` · échéance ${fmtDate(g.deadline)}`}</>}
-      action={
+      action={UI_LITE ? undefined :
         <div className="row" style={{ gap: 2 }}>
           <button className="btn ghost icon-btn" title="Modifier" onClick={() => vm.openEdit(g)}><Pencil size={15} /></button>
           {g.status === 'active'
@@ -73,7 +88,7 @@ function GoalCard({ g, vm }: { g: Goal; vm: VM }) {
 
       {g.metric === 'manual' && (
         <>
-          {data.length > 1 && (
+          {!UI_LITE && data.length > 1 && (
             <div className="chart-box sm mt">
               <ResponsiveContainer>
                 <LineChart data={data} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
@@ -87,7 +102,7 @@ function GoalCard({ g, vm }: { g: Goal; vm: VM }) {
               </ResponsiveContainer>
             </div>
           )}
-          <div className="row mt" style={{ gap: 8 }}>
+          <div className="row mt goal-measure" style={{ gap: 8 }}>
             <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} style={{ maxWidth: 160 }} />
             <NumInput value={value} onChange={setValue} step={0.01} placeholder={`Nouvelle mesure (${g.unit})`} />
             <button className="btn primary" disabled={value === null || vm.busy} onClick={async () => { if (value !== null) { await vm.addMeasurement(g, value, date); setValue(null) } }}>Ajouter</button>

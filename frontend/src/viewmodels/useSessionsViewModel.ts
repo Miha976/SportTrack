@@ -1,3 +1,5 @@
+import { UI_LITE } from '../config/ui'
+import { addDays, todayISO } from '../models/dates'
 import { useMemo, useState } from 'react'
 import type { Category, Workout, WorkoutInput } from '../models/types'
 import { workoutRepository } from '../services/repositories'
@@ -6,7 +8,8 @@ import { useCommand, useResource } from './useResource'
 
 export function useSessionsViewModel() {
   const [filter, setFilter] = useState<Category | null>(null)
-  const res = useResource(() => workoutRepository.list({ category: filter ?? undefined, limit: 300 }), [filter])
+  // Version mobile allégée : 14 derniers jours (l'historique complet est sur le client bureau).
+  const res = useResource(() => workoutRepository.list({ category: filter ?? undefined, limit: 300, start: UI_LITE ? addDays(todayISO(), -13) : undefined }), [filter])
   const cmd = useCommand()
   const [editing, setEditing] = useState<{ id: number | null; form: WorkoutInput } | null>(null)
 

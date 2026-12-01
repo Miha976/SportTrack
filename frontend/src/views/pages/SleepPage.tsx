@@ -1,3 +1,8 @@
+import { useEffect } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { UI_LITE } from '../../config/ui'
+import { addDays, todayISO } from '../../models/dates'
+import { consumeQuickAction } from '../components/QuickAdd'
 import { CheckCircle2, Coffee, Lightbulb, Pencil, Plus, Siren, Trash2 } from 'lucide-react'
 import type { SleepInsight } from '../../models/sleepInsights'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -19,6 +24,13 @@ const STAGES = [
 
 export function SleepPage() {
   const vm = useSleepViewModel()
+  const loc = useLocation()
+  const nav = useNavigate()
+  useEffect(() => {
+    const a = consumeQuickAction(loc.state, () => nav(loc.pathname, { replace: true, state: null }))
+    if (a === 'night' || a === 'nap') vm.openCreate(a)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const s = vm.stats
   const f1 = (v: number | null) => (v === null ? '—' : v.toFixed(1))
 
@@ -30,12 +42,12 @@ export function SleepPage() {
         <button className="btn primary" onClick={() => vm.openCreate('night')}><Plus size={16} /> Saisir ma nuit</button>
       </>}>
       <ErrorBox error={vm.error} />
-      <div className="grid g-4">
+      {!UI_LITE && <div className="grid g-4">
         <Card accent><Stat label="Moyenne 7 nuits" value={f1(s.avg7)} unit="h" hint={`Moyenne 28 nuits : ${f1(s.avg28)} h`} /></Card>
         <Card><Stat label="Dette (7 nuits, cible 8 h)" value={s.avg7 === null ? '—' : s.debt7 > 0 ? f1(s.debt7) : '0'} unit="h" hint={s.avg7 === null ? 'Saisis tes nuits' : s.debt7 > 3 ? 'Vise un coucher plus tôt cette semaine' : 'Bien géré'} /></Card>
         <Card><Stat label="Régularité du coucher" value={s.bedtimeSd === null ? '—' : `± ${Math.round(s.bedtimeSd)}`} unit="min" hint="Écart-type sur 28 nuits · < 30 min = régulier" /></Card>
         <Card><Stat label="Qualité ressentie" value={f1(s.quality7)} unit="/ 5" hint={s.napCount7 ? `+ ${s.napCount7} sieste(s), ${s.napMin7} min sur 7 nuits` : s.hrv7 ? `VFC ${Math.round(s.hrv7)} ms · FC repos ${Math.round(s.rhr7 ?? 0)}` : 'Siestes : bouton « Sieste »'} /></Card>
-      </div>
+      </div>}
 
       {!vm.loading && <Insights items={vm.insights} nights={Math.min(vm.nights.length, 14)} />}
 
@@ -43,6 +55,7 @@ export function SleepPage() {
         <Card className="mt"><Empty icon="😴" title="Aucune nuit enregistrée"><button className="btn primary" onClick={() => vm.openCreate('night')}>Saisir ma première nuit</button></Empty></Card>
       ) : (
         <>
+          {!UI_LITE && (<>
           <div className="grid g-2 mt">
             <Card title="Durée de sommeil" sub={`28 dernières nuits · ligne = cible ${SLEEP_TARGET_H} h`}>
               <div className="chart-box">
@@ -99,12 +112,14 @@ export function SleepPage() {
             </div>
           )}
 
-          <Card title="Historique" className="mt">
+          </>)}
+
+          <Card title={UI_LITE ? '7 derniers jours' : 'Historique'} className="mt">
             <div className="table-wrap">
               <table className="table">
                 <thead><tr><th>Date</th><th>Type</th><th>Coucher</th><th>Réveil</th><th>Durée</th><th>Qualité</th><th>Réveils</th><th>VFC</th><th>FC repos</th><th>Source</th><th /></tr></thead>
                 <tbody>
-                  {vm.entries.slice(0, 28).map((n) => (
+                  {(UI_LITE ? vm.entries.filter((n) => n.date >= addDays(todayISO(), -6)) : vm.entries.slice(0, 28)).map((n) => (
                     <tr key={n.id}>
                       <td style={{ textTransform: 'capitalize' }}>{fmtDate(n.date)}</td><td>{n.kind === 'nap' ? <span className="tag">☕ Sieste</span> : <span className="tag">🌙 Nuit</span>}</td><td>{n.bedtime ?? '—'}</td><td>{n.wake_time ?? '—'}</td>
                       <td><b style={{ color: n.kind === 'nap' ? undefined : n.duration_min >= SLEEP_TARGET_H * 60 ? '#4ade80' : n.duration_min < 360 ? '#f87171' : undefined }}>{fmtMinutes(n.duration_min)}</b></td>

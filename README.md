@@ -66,6 +66,20 @@ Les données sont dans `data.json` (même format que la sauvegarde). Synchro au 
 
 Onglet **Montre** → *Mes données* : exporter, copier ou restaurer une sauvegarde JSON, charger la démo, tout effacer. En mode appareil, exporte une sauvegarde régulièrement : vider les données du navigateur efface tout.
 
+## Répartition mobile (React) / bureau (Python, à venir)
+
+La version téléphone passe en **mode léger** (`VITE_UI=lite`, dans `.env.mobile`) : saisie et jour J uniquement.
+
+| Reste sur mobile | Passe sur le client bureau (Python) |
+|---|---|
+| **Aujourd'hui** : forme du jour, séance(s) du jour (détail + « J'ai fait »), semaine, saisie rapide (séance, nuit, sieste, mesure) | Tuiles de stats, programme complet (générateur, semaine type, progression) |
+| **Séances** : saisie + 14 derniers jours | Historique complet, filtres, données montre importées |
+| **Sommeil** : saisie nuit / sieste, conseils, 7 derniers jours | Graphiques (durée, phases, VFC, FC repos), régularité, dette |
+| **Objectifs** : progression + ajout de mesure | Création, édition, archivage, courbes |
+| **Réglages** : sauvegarde, synchro, affichage | Récupération (charge), Progression, imports montre |
+
+Transition : les écrans « bureau » sont **masqués, pas supprimés**. *Réglages → Afficher tous les modules* les réaffiche sur l'appareil ; ils seront retirés du code module par module quand le client Python les reprendra. La version ordinateur (`npm run dev`, FastAPI) reste complète.
+
 ## Modules (une couleur par module)
 
 | Module | Couleur | Ce qu'il fait |

@@ -12,6 +12,7 @@ import { RecoveryPage } from './views/pages/RecoveryPage'
 import { SessionsPage } from './views/pages/SessionsPage'
 import { SleepPage } from './views/pages/SleepPage'
 import { WatchPage } from './views/pages/WatchPage'
+import { SettingsPage } from './views/pages/SettingsPage'
 
 // En mode local, l'URL porte un simple #nom (#objectifs, #sommeil…) : compatible fichiers statiques et artefacts.
 const hashToPath = () => '/' + window.location.hash.replace(/^#\/?/, '')
@@ -72,6 +73,7 @@ export function App() {
             <Route path="sommeil" element={<SleepPage />} />
             <Route path="progression" element={<ProgressPage />} />
             <Route path="montre" element={<WatchPage />} />
+            <Route path="reglages" element={<SettingsPage />} />
             <Route path="*" element={<DashboardPage />} />
           </Route>
         </Routes>

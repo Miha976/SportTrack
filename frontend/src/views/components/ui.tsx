@@ -8,13 +8,13 @@ type CSSVars = CSSProperties & Record<`--${string}`, string>
 export const cssVars = (v: Record<string, string>) => v as CSSVars
 
 /** Enveloppe d'un écran : fixe la couleur d'accent du module. */
-export function ModulePage(props: { module: ModuleKey; icon: ReactNode; title?: string; subtitle?: string; actions?: ReactNode; children: ReactNode }) {
+export function ModulePage(props: { module: ModuleKey; icon: ReactNode; title?: string; subtitle?: string; eyebrow?: string; actions?: ReactNode; children: ReactNode }) {
   const m = moduleByKey(props.module)
   return (
     <div style={cssVars({ '--accent': m.color })}>
       <header className="module-header">
         <div>
-          <span className="eyebrow">{props.icon} {m.label}</span>
+          <span className="eyebrow">{props.icon} {props.eyebrow ?? m.label}</span>
           <h1>{props.title ?? m.label}</h1>
           {props.subtitle && <p>{props.subtitle}</p>}
         </div>

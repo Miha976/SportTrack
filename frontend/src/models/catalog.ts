@@ -2,6 +2,7 @@
 import type { Category, Intensity, Metric } from './types'
 
 export type ModuleKey =
+  | 'settings'
   | 'dashboard'
   | 'goals'
   | 'program'
@@ -17,21 +18,29 @@ export interface ModuleMeta {
   short: string
   path: string
   color: string
+  /** Présent dans le client mobile allégé. */
+  lite: boolean
 }
 
 /** Une couleur d'accent par module pour se repérer d'un coup d'œil. */
 export const MODULES: ModuleMeta[] = [
-  { key: 'dashboard', label: 'Tableau de bord', short: 'Accueil', path: '/', color: '#a3e635' },
-  { key: 'goals', label: 'Objectifs', short: 'Objectifs', path: '/objectifs', color: '#fbbf24' },
-  { key: 'program', label: 'Programme', short: 'Plan', path: '/programme', color: '#60a5fa' },
-  { key: 'sessions', label: 'Séances', short: 'Séances', path: '/seances', color: '#fb923c' },
-  { key: 'recovery', label: 'Récupération', short: 'Récup', path: '/recuperation', color: '#34d399' },
-  { key: 'sleep', label: 'Sommeil', short: 'Sommeil', path: '/sommeil', color: '#a78bfa' },
-  { key: 'progress', label: 'Progression', short: 'Stats', path: '/progression', color: '#22d3ee' },
-  { key: 'watch', label: 'Montre & import', short: 'Montre', path: '/montre', color: '#f472b6' },
+  { key: 'dashboard', label: 'Tableau de bord', short: 'Accueil', path: '/', color: '#a3e635', lite: true },
+  { key: 'goals', label: 'Objectifs', short: 'Objectifs', path: '/objectifs', color: '#fbbf24', lite: true },
+  { key: 'program', label: 'Programme', short: 'Plan', path: '/programme', color: '#60a5fa', lite: false },
+  { key: 'sessions', label: 'Séances', short: 'Séances', path: '/seances', color: '#fb923c', lite: true },
+  { key: 'recovery', label: 'Récupération', short: 'Récup', path: '/recuperation', color: '#34d399', lite: false },
+  { key: 'sleep', label: 'Sommeil', short: 'Sommeil', path: '/sommeil', color: '#a78bfa', lite: true },
+  { key: 'progress', label: 'Progression', short: 'Stats', path: '/progression', color: '#22d3ee', lite: false },
+  { key: 'watch', label: 'Montre & import', short: 'Montre', path: '/montre', color: '#f472b6', lite: false },
+  { key: 'settings', label: 'Réglages', short: 'Réglages', path: '/reglages', color: '#94a3b8', lite: true },
 ]
 
 export const moduleByKey = (k: ModuleKey) => MODULES.find((m) => m.key === k)!
+
+/** Modules affichés dans la navigation selon le mode d'interface. */
+export const visibleModules = (lite: boolean, withSettings: boolean) =>
+  MODULES.filter((m) => (m.key === 'settings' ? withSettings : !lite || m.lite))
+    .map((m) => (lite && m.key === 'dashboard' ? { ...m, label: 'Aujourd’hui', short: 'Aujourd’hui' } : m))
 
 /**
  * Couleurs des catégories (données / graphiques). Ordre fixe validé pour la

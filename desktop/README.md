@@ -1,0 +1,35 @@
+# FootProg — client bureau (Python)
+
+Client d'analyse et de planification, complémentaire de l'appli téléphone. Il lit les **mêmes données** (compte Supabase) : ce que tu saisis sur le téléphone apparaît ici après « Actualiser ».
+
+- **PySide6** (Qt officiel, LGPL), architecture MVVM comme le client React :
+  `models/` (tables pandas) · `services/` (compte, sources de données, calculs) · `viewmodels/` (QObject + signaux) · `views/` (widgets).
+- Connexion **par code e-mail**, comme sur le téléphone. La session est gardée sur le PC (dossier utilisateur de l'appli, pas dans le dépôt) et rafraîchie automatiquement.
+- Accès via l'API Supabase **avec ta session** : les mêmes règles RLS s'appliquent, tu ne vois que tes données. Aucune clé secrète n'est nécessaire ici.
+- Mode **hors ligne** : ouvrir une sauvegarde JSON exportée depuis l'appli.
+
+## Lancer
+
+```bash
+cd desktop
+python -m venv .venv
+# Windows : .venv\Scripts\activate   — macOS/Linux : source .venv/bin/activate
+pip install -r requirements.txt
+python -m footprog_desktop                    # compte
+python -m footprog_desktop --backup sauvegarde.json   # hors ligne
+```
+
+## Tests
+
+```bash
+pip install pytest
+python -m pytest tests        # interface testée hors écran (QT_QPA_PLATFORM=offscreen)
+```
+
+## Feuille de route
+
+1. Socle : connexion, lecture des tables, vue d'ensemble ✅
+2. Progression : graphiques (charge, ACWR, sommeil, objectifs)
+3. Programme : générateur et édition
+4. Objectifs (création), import montre
+5. Moteur de suggestions (écrit dans la table `suggestions`, lu par le téléphone)

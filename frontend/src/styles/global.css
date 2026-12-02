@@ -304,3 +304,11 @@ input[type=range] { accent-color: var(--accent); width: 100%; }
 .night-tile:hover { border-color: var(--border-strong); }
 .night-meta { display: flex; gap: 4px; align-items: center; }
 .stars-sm { color: #fbbf24; letter-spacing: -1px; }
+
+/* Options repliées (Réglages) */
+details.more { margin-top: 12px; }
+details.more > summary { cursor: pointer; color: var(--text-2); font-size: 13px; font-weight: 600; list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+details.more > summary::before { content: '▸'; transition: transform .15s; }
+details.more[open] > summary::before { transform: rotate(90deg); }
+details.more[open] > summary { margin-bottom: 10px; }
+details.more > summary::-webkit-details-marker { display: none; }

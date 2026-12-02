@@ -11,11 +11,11 @@ export function InjuriesCard() {
   const vm = useInjuriesViewModel()
   const f = vm.form?.value
   return (
-    <Card title={<span className="row"><Bandage size={16} /> Antécédents de blessures</span>}
-      sub="Une blessure passée est le principal facteur de récidive : le coach adapte la prévention à tes zones fragiles."
+    <Card title={<span className="row"><Bandage size={16} /> Antécédents de blessures</span>} style={{ marginBottom: 16 }}
+      sub={vm.items.length ? undefined : 'Le coach adapte la prévention à tes zones fragiles.'}
       action={<button className="btn sm" onClick={vm.openNew}><Plus size={14} /> Ajouter</button>}>
       <ErrorBox error={vm.error} />
-      {vm.items.length === 0 ? <p className="faint" style={{ margin: 0 }}>Aucun antécédent renseigné.</p> : (
+      {vm.items.length === 0 ? null : (
         <div className="stack" style={{ gap: 6 }}>
           {vm.items.map((i) => (
             <div key={i.id} className="list-item" role="button" tabIndex={0} style={{ cursor: 'pointer' }} onClick={() => vm.openEdit(i)} onKeyDown={(e) => e.key === 'Enter' && vm.openEdit(i)}>

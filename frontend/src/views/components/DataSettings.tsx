@@ -2,7 +2,7 @@
 import { Cloud, CloudUpload, Copy, Database, Download, LogIn, LogOut, Mail, RefreshCw, RotateCcw, Sparkles, Unplug, Upload, UserRound } from 'lucide-react'
 import type { useDataViewModel } from '../../viewmodels/useDataViewModel'
 import { syncLabel, useSyncViewModel } from '../../viewmodels/useSyncViewModel'
-import { useAccountViewModel } from '../../viewmodels/useAccountViewModel'
+import { accountFeatureAvailable, useAccountViewModel } from '../../viewmodels/useAccountViewModel'
 import { Card, cssVars, ErrorBox, Field } from './ui'
 
 const TOKEN_URL = 'https://github.com/settings/personal-access-tokens/new'
@@ -30,27 +30,29 @@ export function AccountCard() {
   if (!vm.available) return null
   const label = syncLabel(vm.status)
   return (
-    <Card title={<span className="row"><UserRound size={16} /> Compte FootProg</span>} style={{ marginBottom: 16 }}
-      sub="Tes données dans ta base en ligne, sur tous tes appareils et dans le futur client bureau. L'app reste utilisable hors ligne.">
+    <Card title={<span className="row"><UserRound size={16} /> Compte et synchronisation</span>} style={{ marginBottom: 16 }}
+      sub={vm.signedIn ? undefined : 'Tes données sur tous tes appareils et sur le client bureau. L’app reste utilisable hors ligne.'}>
       <ErrorBox error={vm.error} />
       {vm.signedIn ? (
         <>
           <div className="row wrap" style={{ gap: 8 }}>
-            <span className="tag">Connecté : <b>{vm.account}</b></span>
+            <b style={{ overflowWrap: 'anywhere' }}>{vm.account}</b>
             <span className="storage-pill" style={cssVars({ '--c': label.color })}><i />{label.text}</span>
           </div>
           {vm.status.message && vm.status.state !== 'error' && <div className="note mt">{vm.status.message}</div>}
           <FirstSyncChoice vm={sync} target="ton compte" />
           <div className="row wrap mt" style={{ gap: 8 }}>
-            <button className="btn" disabled={vm.busy || vm.status.state === 'needs-choice'} onClick={vm.syncNow}><RefreshCw size={15} /> Synchroniser maintenant</button>
-            <button className="btn ghost" disabled={vm.busy} onClick={vm.signOut}><LogOut size={15} /> Se déconnecter</button>
+            <button className="btn sm" disabled={vm.busy || vm.status.state === 'needs-choice'} onClick={vm.syncNow}><RefreshCw size={14} /> Synchroniser</button>
+            <button className="btn sm ghost" disabled={vm.busy} onClick={vm.signOut}><LogOut size={14} /> Se déconnecter</button>
           </div>
+          <SyncCard bare />
         </>
       ) : vm.step === 'email' ? (
         <div className="form">
           <Field label="Adresse e-mail"><input className="input" type="email" inputMode="email" autoComplete="email" value={vm.email} onChange={(e) => vm.setEmail(e.target.value)} placeholder="toi@exemple.fr" /></Field>
-          <div className="faint">Pas de mot de passe : tu reçois un code à 6 chiffres par e-mail. Le compte est créé à la première connexion ; tes données actuelles y sont envoyées.</div>
+          <div className="faint">Pas de mot de passe : un code arrive par e-mail. Tes données actuelles sont envoyées à la première connexion.</div>
           <div><button className="btn primary" disabled={vm.busy} onClick={vm.sendCode}><Mail size={15} /> Recevoir un code</button></div>
+          <details className="more"><summary>Autre méthode : dépôt GitHub privé</summary><SyncCard bare /></details>
         </div>
       ) : (
         <div className="form">
@@ -66,22 +68,27 @@ export function AccountCard() {
   )
 }
 
-export function SyncCard() {
+/** Synchro par dépôt GitHub (ancienne méthode). `bare` : intégrée à la carte Compte, sans cadre. */
+export function SyncCard({ bare }: { bare?: boolean } = {}) {
   const vm = useSyncViewModel()
   if (!vm.available) return null
   const st = vm.status
   const label = syncLabel(st)
   if (st.provider === 'supabase') {
     return vm.config ? (
-      <Card title={<span className="row"><Cloud size={16} /> Synchro GitHub (en pause)</span>} style={{ marginBottom: 16 }}
-        sub="Ton compte FootProg remplace la synchro par dépôt GitHub sur cet appareil.">
-        <button className="btn ghost" disabled={vm.busy} onClick={vm.disconnect}><Unplug size={15} /> Retirer la synchro GitHub</button>
-      </Card>
+      <div className="note mt row wrap" style={{ gap: 8, justifyContent: 'space-between' }}>
+        <span>Ancienne synchro GitHub encore enregistrée sur cet appareil.</span>
+        <button className="btn sm ghost" disabled={vm.busy} onClick={vm.disconnect}><Unplug size={14} /> La retirer</button>
+      </div>
     ) : null
   }
-  return (
+  if (!bare && accountFeatureAvailable()) return null // gérée dans la carte Compte
+  const Wrap = ({ children }: { children: React.ReactNode }) => bare ? <div className="mt">{children}</div> : (
     <Card title={<span className="row"><Cloud size={16} /> Synchronisation entre appareils</span>} style={{ marginBottom: 16 }}
-      sub="Tes données dans un fichier d'un dépôt GitHub privé. L'app reste utilisable hors ligne.">
+      sub="Tes données dans un fichier d'un dépôt GitHub privé. L'app reste utilisable hors ligne.">{children}</Card>
+  )
+  return (
+    <Wrap>
       <ErrorBox error={vm.error} />
       {vm.config ? (
         <>
@@ -110,27 +117,32 @@ export function SyncCard() {
           <div><button className="btn primary" disabled={vm.busy} onClick={vm.connect}><Cloud size={15} /> Connecter et synchroniser</button></div>
         </div>
       )}
-    </Card>
+    </Wrap>
   )
 }
 
-export function DataCard({ data }: { data: ReturnType<typeof useDataViewModel> }) {
+export function DataCard({ data, synced }: { data: ReturnType<typeof useDataViewModel>; synced?: boolean }) {
   const info = data.info!
   const color = info.kind === 'claude' ? '#0aac23' : info.kind === 'device' ? '#338ced' : '#dc3c3d'
   return (
-    <Card title={<span className="row"><Database size={16} /> Mes données</span>} className="mt" style={{ marginBottom: 16 }}
+    <Card title={<span className="row"><Database size={16} /> Sauvegarde</span>} style={{ marginBottom: 16 }}
       sub={Object.entries(info.counts).map(([k, v]) => `${v} ${k}`).join(' · ')}>
-      <span className="storage-pill" style={cssVars({ '--c': color })}><i />{info.label}</span>
-      {info.kind !== 'claude' && <p className="faint">Les données restent dans ce navigateur : exporte une sauvegarde de temps en temps (changement de téléphone, nettoyage du navigateur).</p>}
-      <div className="row wrap mt" style={{ gap: 8 }}>
-        <button className="btn" disabled={data.busy} onClick={data.exportBackup}><Download size={15} /> Exporter</button>
-        <button className="btn" disabled={data.busy} onClick={data.copyBackup}><Copy size={15} /> Copier</button>
-        <label className="btn" style={{ cursor: 'pointer' }}><Upload size={15} /> Restaurer
+      {!synced && <span className="storage-pill" style={cssVars({ '--c': color })}><i />{info.label}</span>}
+      {!synced && info.kind !== 'claude' && <p className="faint">Sans compte, les données restent dans ce navigateur : exporte une sauvegarde de temps en temps.</p>}
+      <div className={`row wrap${synced ? '' : ' mt'}`} style={{ gap: 8 }}>
+        <button className="btn sm" disabled={data.busy} onClick={data.exportBackup}><Download size={14} /> Exporter</button>
+        <label className="btn sm" style={{ cursor: 'pointer' }}><Upload size={14} /> Restaurer
           <input type="file" accept=".json,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) data.importBackup(f); e.target.value = '' }} />
         </label>
-        <button className="btn ghost" disabled={data.busy} onClick={data.loadDemo}><Sparkles size={15} /> Démo</button>
-        <button className="btn ghost danger" disabled={data.busy} onClick={data.reset}><RotateCcw size={15} /> Tout effacer</button>
       </div>
+      <details className="more">
+        <summary>Plus d’options</summary>
+        <div className="row wrap" style={{ gap: 8 }}>
+          <button className="btn sm ghost" disabled={data.busy} onClick={data.copyBackup}><Copy size={14} /> Copier le JSON</button>
+          <button className="btn sm ghost" disabled={data.busy} onClick={data.loadDemo}><Sparkles size={14} /> Données de démo</button>
+          <button className="btn sm ghost danger" disabled={data.busy} onClick={data.reset}><RotateCcw size={14} /> Tout effacer</button>
+        </div>
+      </details>
       {data.message && <div className="note mt">{data.message}</div>}
     </Card>
   )

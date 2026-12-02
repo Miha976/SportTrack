@@ -1,6 +1,7 @@
 import { LayoutGrid } from 'lucide-react'
 import { UI_LITE, UI_LITE_AVAILABLE, setFullUi } from '../../config/ui'
 import { useDataViewModel } from '../../viewmodels/useDataViewModel'
+import { useAccountViewModel } from '../../viewmodels/useAccountViewModel'
 import { AccountCard, DataCard, SyncCard } from '../components/DataSettings'
 import { InjuriesCard } from '../components/InjuriesCard'
 import { MODULE_ICON } from '../layout/AppLayout'
@@ -8,22 +9,21 @@ import { Card, ErrorBox, ModulePage } from '../components/ui'
 
 export function SettingsPage() {
   const data = useDataViewModel()
+  const account = useAccountViewModel()
   return (
-    <ModulePage module="settings" icon={MODULE_ICON.settings(16)} subtitle="Compte, antécédents, sauvegarde, synchronisation et affichage.">
+    <ModulePage module="settings" icon={MODULE_ICON.settings(16)} subtitle={UI_LITE ? undefined : 'Compte, antécédents, sauvegarde et affichage.'}>
       <ErrorBox error={data.error} />
       <AccountCard />
+      {/* Sans compte disponible (version serveur), la synchro GitHub garde sa propre carte. */}
+      {!account.available && <SyncCard />}
       <InjuriesCard />
-      {data.available && data.info && <DataCard data={data} />}
-      <SyncCard />
+      {data.available && data.info && <DataCard data={data} synced={account.signedIn} />}
       {UI_LITE_AVAILABLE && (
         <Card title={<span className="row"><LayoutGrid size={16} /> Affichage</span>}
-          sub={UI_LITE ? 'Version mobile allégée : saisie et jour J. Analyse, programme et imports passent sur le client bureau.' : 'Tous les modules sont affichés (transition).'}>
-          <p className="faint" style={{ marginTop: 0 }}>
-            {UI_LITE
-              ? 'Pendant la transition vers le client bureau, tu peux réafficher les 8 modules (programme, récupération, progression, imports…).'
-              : 'Reviens à la version allégée quand tu n’as plus besoin des écrans d’analyse sur ce téléphone.'}
+          action={<button className="btn sm" onClick={() => setFullUi(UI_LITE)}>{UI_LITE ? 'Tous les modules' : 'Version allégée'}</button>}>
+          <p className="faint" style={{ margin: 0 }}>
+            {UI_LITE ? 'Version allégée : saisie et jour J. L’analyse et le programme sont sur le client bureau.' : 'Tous les modules sont affichés (transition).'}
           </p>
-          <button className="btn" onClick={() => setFullUi(UI_LITE)}>{UI_LITE ? 'Afficher tous les modules' : 'Revenir à la version allégée'}</button>
         </Card>
       )}
     </ModulePage>

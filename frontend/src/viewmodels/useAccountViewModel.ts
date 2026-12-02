@@ -4,6 +4,9 @@ import { confirmDialog } from '../views/components/confirm'
 import { useCommand } from './useResource'
 import { useSyncStatus } from './useSyncViewModel'
 
+/** Le compte (Supabase) est-il configuré dans cette version ? */
+export const accountFeatureAvailable = () => accountAvailable()
+
 /** Compte FootProg (Supabase) : connexion par code reçu par e-mail, sans mot de passe. */
 export function useAccountViewModel() {
   const status = useSyncStatus()

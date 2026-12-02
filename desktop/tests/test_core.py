@@ -75,3 +75,41 @@ def test_goal_without_deadline_and_weekly_metrics():
     g = vm.goals()[0]
     assert g.deadline is None and g.current == 2 and g.progress == 66.7
     assert list(vm.weekly_load().sum(axis=1))[-1] == 600  # semaine du 30/11 : 2 × 300
+
+
+def test_supabase_source_tolerates_missing_table():
+    from footprog_desktop.services.sources import SupabaseSource
+
+    class Q:
+        def __init__(self, name):
+            self.name = name
+
+        def select(self, *_):
+            return self
+
+        def order(self, *_):
+            return self
+
+        def range(self, *_):
+            return self
+
+        def execute(self):
+            if self.name == "knowledge_reviews":
+                raise Exception("{'code': 'PGRST205', 'message': \"Could not find the table 'public.knowledge_reviews'\"}")
+
+            class R:
+                data = []
+            return R()
+
+    class A:
+        class client:
+            @staticmethod
+            def table(name):
+                return Q(name)
+
+        @staticmethod
+        def user_email():
+            return "moi@test.fr"
+
+    ds = SupabaseSource(A()).load()
+    assert ds.missing_tables == ["knowledge_reviews"] and len(ds["workouts"]) == 0

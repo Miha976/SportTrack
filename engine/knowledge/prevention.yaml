@@ -269,24 +269,25 @@
 
 - id: prev.problemes_sante
   theme: prevention
-  titre: Point hebdomadaire sur les gênes (questionnaire OSTRC)
+  titre: Une gêne qui revient plusieurs jours de suite au même endroit
   principe: >
     La plupart des problèmes de surcharge n'empêchent pas de jouer et passent inaperçus si on ne compte que les arrêts.
-    Un point hebdomadaire (participation, volume, performance, douleur) par zone les détecte tôt.
+    Le suivi régulier des gênes (participation, volume, performance, douleur) les détecte tôt. Ici, le suivi se fait
+    par la douleur notée chaque matin : une gêne qui revient au même endroit plusieurs jours de suite déclenche l'alerte.
   chiffres:
-    - "Étude de validation : chaque semaine, 39 % des athlètes signalaient un problème de surcharge, 13 % un problème important."
-  applicable_si: Une fois par semaine (ex. lundi).
-  faits_requis: [ostrc_semaine]
+    - "Étude de validation du questionnaire OSTRC : chaque semaine, 39 % des athlètes signalaient un problème de surcharge, 13 % un problème important."
+  applicable_si: Dès qu'une gêne est notée dans le questionnaire du matin.
+  faits_requis: [douleur_zone, douleur_intensite, douleurs_7j]
   conditions:
-    - "pas de point hebdomadaire depuis 7 jours"
-    - "gêne signalée 2 semaines de suite au même endroit"
+    - "même zone notée ≥ 3 jours sur les 7 derniers → vigilance"
+    - "même zone ≥ 3 jours ET intensité qui ne baisse pas → alerte"
   action:
-    type: questionnaire
-    detail: "4 questions par zone gênante ; 2 semaines de suite → activer les exercices de prévention de cette zone et conseiller un avis."
+    type: alerte_consulter
+    detail: "Vigilance : prioriser la prévention de cette zone et alléger les efforts qui la sollicitent. Alerte : conseiller un avis (kiné, médecin)."
   dosage: null
   contre_indications: null
   niveau_preuve: B
-  limites: "Outil de suivi, pas de prévention en soi."
+  limites: "Remplace le questionnaire hebdomadaire OSTRC (jugé redondant avec la saisie quotidienne) ; seuil de 3 jours à calibrer."
   sources:
     - ref: "Clarsen B. et al. Br J Sports Med 2013 (questionnaire OSTRC)"
       url: https://pubmed.ncbi.nlm.nih.gov/23038786/

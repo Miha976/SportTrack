@@ -21,6 +21,7 @@ COLUMNS: dict[str, list[str]] = {
     "suggestions": ["id", "key", "rule", "source", "category", "priority", "title", "reason", "actions", "metrics", "created_at", "valid_until", "status", "status_at"],
     "wellness": ["id", "date", "sleep", "energy", "muscles", "mood", "pains", "note"],
     "injuries": ["id", "zone", "side", "date", "days_out", "rehab", "note"],
+    "knowledge_reviews": ["id", "fiche_id", "status", "fiche_hash", "note", "overrides"],
 }
 DATE_COLUMNS = {"goals": ["start_date", "deadline"], "goal_measurements": ["date"], "programs": ["start_date"],
                 "workouts": ["date"], "sleep_entries": ["date"], "suggestions": ["valid_until"],
@@ -46,6 +47,7 @@ class Dataset:
     tables: dict[str, pd.DataFrame]
     source: str  # « compte x@y » ou chemin de la sauvegarde
     loaded_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    missing_tables: list[str] = field(default_factory=list)  # tables absentes de la base (migration non appliquée)
 
     @classmethod
     def from_rows(cls, rows: dict[str, list[dict]], source: str) -> "Dataset":

@@ -22,7 +22,7 @@ python -m footprog_desktop --backup sauvegarde.json   # hors ligne
 ## Tests
 
 ```bash
-pip install pytest
+pip install pytest  # PyYAML est dans requirements.txt (fiches du coach)
 python -m pytest tests        # interface testée hors écran (QT_QPA_PLATFORM=offscreen)
 ```
 
@@ -32,4 +32,5 @@ python -m pytest tests        # interface testée hors écran (QT_QPA_PLATFORM=o
 2. Progression : charge hebdo par type, ratio aigu/chronique, nuits, objectifs ✅
 3. Programme : générateur (aperçu avant création), édition de la semaine type, activation, duplication ✅
 4. Objectifs (création, mesures, clôture auto) et import montre (GPX/TCX/FIT, sommeil CSV, détection des doublons) ✅
-5. Moteur de suggestions (écrit dans la table `suggestions`, lu par le téléphone)
+5. Coach · fiches : relecture des fiches expertes (valider, rejeter, ajuster) ✅
+6. Moteur de suggestions (exécute les fiches validées, écrit dans la table `suggestions`, lue par le téléphone)

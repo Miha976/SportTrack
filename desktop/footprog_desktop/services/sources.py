@@ -26,7 +26,13 @@ class SupabaseSource:
         client = self.auth.client
         start = 0
         while True:
-            res = client.table(name).select("*").order("id").range(start, start + self.PAGE - 1).execute()
+            try:
+                res = client.table(name).select("*").order("id").range(start, start + self.PAGE - 1).execute()
+            except Exception as e:  # table pas encore créée (migration en attente) : on continue sans elle
+                if "PGRST205" in str(e) or "42P01" in str(e) or "Could not find the table" in str(e):
+                    self.missing.append(name)
+                    return []
+                raise
             out.extend(res.data or [])
             if len(res.data or []) < self.PAGE:
                 return out
@@ -35,9 +41,12 @@ class SupabaseSource:
     def load(self) -> Dataset:
         if not self.auth.user_email():
             raise RuntimeError("Non connecté")
+        self.missing: list[str] = []
         rows = {t: self._table(t) for t in TABLES}
         rows["exercises"] = [e for e in rows["exercises"] if e.get("is_custom")]  # bibliothèque commune exclue
-        return Dataset.from_rows(rows, f"compte {self.auth.user_email()}")
+        ds = Dataset.from_rows(rows, f"compte {self.auth.user_email()}")
+        ds.missing_tables = list(self.missing)
+        return ds
 
 
 class BackupFileSource:

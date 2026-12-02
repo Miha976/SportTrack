@@ -9,6 +9,7 @@ from ..viewmodels.progress import ProgressViewModel
 from ..viewmodels.program import ProgramViewModel
 from ..viewmodels.goals import GoalsViewModel
 from ..viewmodels.imports import ImportViewModel
+from ..viewmodels.coach import CoachViewModel
 from ..viewmodels.session import SessionViewModel
 from . import theme
 from .login import LoginPage
@@ -17,6 +18,7 @@ from .progress import ProgressPage
 from .program import ProgramPage
 from .goals import GoalsPage
 from .imports import ImportPage
+from .coach import CoachPage
 
 
 class Placeholder(QWidget):
@@ -38,6 +40,7 @@ class MainWindow(QMainWindow):
         self.program_vm = ProgramViewModel(session)
         self.goals_vm = GoalsViewModel(session)
         self.import_vm = ImportViewModel(session)
+        self.coach_vm = CoachViewModel(session)
         self.setWindowTitle("FootProg")
         self.resize(1200, 800)
 
@@ -73,7 +76,8 @@ class MainWindow(QMainWindow):
             page = {"overview": lambda: OverviewPage(self.overview_vm), "progress": lambda: ProgressPage(self.progress_vm),
                      "program": lambda: ProgramPage(self.program_vm),
                      "goals": lambda: GoalsPage(self.goals_vm),
-                     "watch": lambda: ImportPage(self.import_vm)}.get(
+                     "watch": lambda: ImportPage(self.import_vm),
+                     "coach": lambda: CoachPage(self.coach_vm)}.get(
                 key, lambda: Placeholder(label, "À venir."))()
             self.pages.addWidget(page)
         self.group.idClicked.connect(self.pages.setCurrentIndex)
@@ -103,6 +107,7 @@ class MainWindow(QMainWindow):
         self.program_vm.set_dataset(ds)
         self.goals_vm.set_dataset(ds)
         self.import_vm.set_dataset(ds)
+        self.coach_vm.set_dataset(ds)
         online = self.session.email is not None
         self.account.setText(self.session.email if online else "Hors ligne (sauvegarde)")
         self.logout.setText("Se déconnecter" if online else "Fermer la sauvegarde")
@@ -114,4 +119,5 @@ class MainWindow(QMainWindow):
         self.program_vm.set_dataset(None)
         self.goals_vm.set_dataset(None)
         self.import_vm.set_dataset(None)
+        self.coach_vm.set_dataset(None)
         self.root.setCurrentWidget(self.login)

@@ -10,6 +10,7 @@ MODULES = {  # clé: (libellé, couleur, disponible)
     "program": ("Programme", "#60a5fa", True),
     "goals": ("Objectifs", "#fbbf24", True),
     "watch": ("Montre & import", "#f472b6", True),
+    "coach": ("Coach · fiches", "#34d399", True),
 }
 MODULE_COLOR = {"sessions": "#fb923c", "load": "#60a5fa", "sleep": "#a78bfa", "recovery": "#34d399", **{k: v[1] for k, v in MODULES.items()}}
 

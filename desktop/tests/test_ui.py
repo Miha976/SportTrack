@@ -111,7 +111,7 @@ class MemoryStore:
     """Base en mémoire qui sert à la fois de source de données et d'écrivain (remplace Supabase)."""
 
     def __init__(self):
-        self.rows = {"programs": [], "program_sessions": [], "goals": [], "goal_measurements": [], "workouts": [], "sleep_entries": []}
+        self.rows = {"programs": [], "program_sessions": [], "goals": [], "goal_measurements": [], "workouts": [], "sleep_entries": [], "knowledge_reviews": []}
 
     def load(self):
         return Dataset.from_rows({k: [dict(r) for r in v] for k, v in self.rows.items()}, "compte test")
@@ -175,6 +175,18 @@ class MemoryStore:
             raise RuntimeError("duplicate key value violates unique constraint")
         self.rows["workouts"] += [{"id": new_id(), **r} for r in rows]
         return len(rows)
+
+    def save_review(self, rid, row):
+        from footprog_desktop.services.writer import new_id
+        if rid is None:
+            rid = new_id()
+            self.rows["knowledge_reviews"].append({"id": rid, **row})
+        else:
+            next(r for r in self.rows["knowledge_reviews"] if r["id"] == rid).update(row)
+        return rid
+
+    def delete_review(self, rid):
+        self.rows["knowledge_reviews"] = [r for r in self.rows["knowledge_reviews"] if r["id"] != rid]
 
     def insert_sleep(self, rows):
         from footprog_desktop.services.writer import new_id
@@ -352,3 +364,65 @@ def test_import_flow(app):
     wait(app, lambda: len(win.import_vm.dataset["workouts"]) == 3)
     win.import_vm.load_files([str(ex / "footing.gpx")])
     assert win.import_vm.batch.activities[0].status == "déjà importé"
+
+
+def test_coach_review_flow(app, tmp_path):
+    import shutil
+    from footprog_desktop.config import KNOWLEDGE_DIR
+    kdir = tmp_path / "knowledge"
+    shutil.copytree(KNOWLEDGE_DIR, kdir)
+    store = MemoryStore()
+    vm, win = logged_in(app, store, (1280, 900))
+    win.coach_vm.dir = kdir
+    vm.reload()
+    wait(app, lambda: len(win.coach_vm.fiches) == 18)
+    win.group.button(5).click()
+    page = win.pages.currentWidget()
+    first = win.coach_vm.selected
+    assert first.theme == "prevention" and first.status == "a_valider" and page.right.isVisible()
+    for _ in range(20):
+        app.processEvents()
+    win.grab().save("/tmp/desktop_coach.png")
+
+    # valider avec un ajustement de dosage → passe à la fiche suivante
+    page.edit_dose.setPlainText("1 série de 5, le mardi")
+    page.note.setText("ok pour moi")
+    page.ok.click()
+    wait(app, lambda: win.coach_vm.progress[0] == 1)
+    f = next(x for x in win.coach_vm.fiches if x.id == first.id)
+    assert f.status == "validee" and f.effective("dosage") == "1 série de 5, le mardi" and f.review.note == "ok pour moi"
+    assert win.coach_vm.selected_id != first.id and win.coach_vm.counts()[1] == 1
+
+    # rejeter la suivante
+    second = win.coach_vm.selected
+    page.no.click()
+    wait(app, lambda: win.coach_vm.progress[0] == 2)
+    assert next(x for x in win.coach_vm.fiches if x.id == second.id).status == "rejetee"
+
+    # fiche modifiée dans le dépôt → à revalider
+    p = kdir / first.file
+    p.write_text(p.read_text(encoding="utf-8").replace(first.titre, first.titre + " (v2)"), encoding="utf-8")
+    vm.reload()
+    wait(app, lambda: next(x for x in win.coach_vm.fiches if x.id == first.id).status == "a_revalider")
+
+    # remettre à relire
+    win.coach_vm.set_filter(2)
+    win.coach_vm.select(second.id)
+    page.reset_btn.click()
+    wait(app, lambda: next(x for x in win.coach_vm.fiches if x.id == second.id).status == "a_valider")
+
+
+def test_coach_readonly_when_table_missing(app):
+    store = MemoryStore()
+    real_load = store.load
+
+    def load():
+        ds = real_load()
+        ds.missing_tables = ["knowledge_reviews"]
+        return ds
+    store.load = load
+    vm, win = logged_in(app, store, (1280, 900))
+    wait(app, lambda: len(win.coach_vm.fiches) == 18)
+    win.group.button(5).click()
+    page = win.pages.currentWidget()
+    assert not page.ok.isEnabled() and "migration" in page.banner.text()

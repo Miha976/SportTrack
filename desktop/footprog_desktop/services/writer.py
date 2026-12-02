@@ -36,6 +36,8 @@ class Writer(Protocol):
     def delete_measurement(self, measurement_id: int) -> None: ...
     def insert_workouts(self, rows: list[dict]) -> int: ...
     def insert_sleep(self, rows: list[dict]) -> int: ...
+    def save_review(self, review_id: int | None, row: dict) -> int: ...
+    def delete_review(self, review_id: int) -> None: ...
 
 
 class SupabaseWriter:
@@ -111,3 +113,16 @@ class SupabaseWriter:
         if rows:
             self._t("sleep_entries").insert([{"id": new_id(), **r} for r in rows]).execute()
         return len(rows)
+
+    # ----- validation des fiches du moteur
+    def save_review(self, review_id: int | None, row: dict) -> int:
+        """row : fiche_id, status, fiche_hash, note, overrides."""
+        if review_id is None:
+            rid = new_id()
+            self._t("knowledge_reviews").insert({"id": rid, **row}).execute()
+            return rid
+        self._t("knowledge_reviews").update(row).eq("id", review_id).execute()
+        return review_id
+
+    def delete_review(self, review_id: int) -> None:
+        self._t("knowledge_reviews").delete().eq("id", review_id).execute()

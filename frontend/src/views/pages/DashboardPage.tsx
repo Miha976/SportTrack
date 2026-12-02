@@ -8,6 +8,7 @@ import { UI_LITE } from '../../config/ui'
 import { PlannedSessionModal } from '../components/PlannedSessionModal'
 import { QuickAdd } from '../components/QuickAdd'
 import { SuggestionsCard } from '../components/SuggestionsCard'
+import { WellnessCard } from '../components/WellnessCard'
 import { useSuggestionsViewModel } from '../../viewmodels/useSuggestionsViewModel'
 import { MODULE_ICON } from '../layout/AppLayout'
 import { ReadinessRing } from '../components/ReadinessRing'
@@ -39,6 +40,7 @@ export function DashboardPage() {
           </div>
         </Card>
       )}
+      <WellnessCard className="mt" onSaved={() => void vm.reload()} />
       {UI_LITE && <QuickAdd />}
       <SuggestionsCard vm={sugg} sub="D’après tes nuits, ta forme et ta charge" className="mt" />
       {vm.loading && !d ? <div className="grid g-2"><Skeleton h={200} /><Skeleton h={200} /></div> : d && (

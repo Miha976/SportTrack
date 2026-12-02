@@ -18,6 +18,8 @@ export const statsRepository = impl.statsRepository
 export const exerciseRepository = impl.exerciseRepository
 export const importRepository = impl.importRepository
 export const suggestionRepository = impl.suggestionRepository
+export const wellnessRepository = impl.wellnessRepository
+export const injuryRepository = impl.injuryRepository
 /** Disponible uniquement en mode local (sauvegarde, démo, remise à zéro). */
 export const dataRepository = IS_LOCAL ? Local.dataRepository : null
 

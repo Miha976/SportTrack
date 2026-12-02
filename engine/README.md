@@ -35,10 +35,10 @@ Types d'actions autorisés : `info`, `questionnaire`, `ajouter_echauffement`, `a
 |---|---|
 | séances, durées, RPE, charge, ACWR (moyennes glissantes), sommeil, siestes, jours club/match, programme | **disponible** |
 | ACWR en moyennes pondérées (EWMA), monotonie, variation hebdo | à calculer (données déjà là) |
-| exercices réellement faits (Nordic, Copenhague, équilibre, échauffement 11+) | **à saisir** : cocher les exercices d'une séance |
-| bien-être du matin (sommeil, stress, fatigue, courbatures — 1 à 5) | **à saisir** : 10 s sur le téléphone |
-| douleur (zone, 0–10, évolution sur 24 h) | **à saisir** |
-| antécédents de blessures | **à saisir une fois** |
-| point hebdo sur les gênes (OSTRC) | **à saisir chaque semaine** |
+| exercices réellement faits (Nordic, Copenhague, équilibre, échauffement 11+) | **disponible** : cases cochées en validant une séance (`workouts.exercises_done`) |
+| bien-être du matin (sommeil, énergie, muscles, stress — 1 à 5, 5 = très bien) | **disponible** : carte du matin sur Aujourd'hui (`wellness`) |
+| douleur (zone, côté, 0–10, évolution par rapport à la veille) | **disponible** : dans la même carte (`wellness.pains`) |
+| antécédents de blessures | **disponible** : Réglages (`injuries`) |
+| point hebdo sur les gênes (OSTRC) | remplacé par la détection d'une gêne qui revient plusieurs jours de suite |
 
 Le moteur ne pose jamais de diagnostic : toute douleur « rouge » mène à une recommandation de consulter.

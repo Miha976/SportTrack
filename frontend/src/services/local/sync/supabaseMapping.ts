@@ -2,7 +2,7 @@
 // L'état garde des objets imbriqués (mesures dans l'objectif, séances types dans le programme) ;
 // la base les range dans des tables séparées. Seules les colonnes listées ici sont échangées :
 // user_id, created_at, updated_at sont gérés par la base.
-import type { Exercise, Program, SleepEntry, Suggestion } from '../../../models/types'
+import type { Exercise, Injury, Program, SleepEntry, Suggestion, Wellness } from '../../../models/types'
 import type { GoalRec, State, WorkoutRec } from '../db'
 import { seedExercises } from '../seed'
 
@@ -15,19 +15,23 @@ export const COLUMNS = {
   goal_measurements: ['id', 'goal_id', 'date', 'value', 'note'],
   programs: ['id', 'name', 'description', 'start_date', 'weeks', 'progression_pct', 'deload_every', 'active', 'collective_days', 'match_day'],
   program_sessions: ['id', 'program_id', 'day_of_week', 'category', 'title', 'duration_min', 'intensity', 'content', 'exercises'],
-  workouts: ['id', 'date', 'category', 'title', 'duration_min', 'distance_km', 'avg_hr', 'max_hr', 'calories', 'rpe', 'notes', 'source', 'external_id', 'program_session_id', 'details'],
+  workouts: ['id', 'date', 'category', 'title', 'duration_min', 'distance_km', 'avg_hr', 'max_hr', 'calories', 'rpe', 'notes', 'source', 'external_id', 'program_session_id', 'details', 'exercises_done'],
   sleep_entries: ['id', 'date', 'kind', 'bedtime', 'wake_time', 'duration_min', 'quality', 'deep_min', 'rem_min', 'light_min', 'awake_min', 'awakenings', 'resting_hr', 'hrv_ms', 'source'],
   suggestions: ['id', 'key', 'rule', 'source', 'category', 'priority', 'title', 'reason', 'actions', 'metrics', 'created_at', 'valid_until', 'status', 'status_at'],
+  wellness: ['id', 'date', 'sleep', 'energy', 'muscles', 'mood', 'pains', 'note'],
+  injuries: ['id', 'zone', 'side', 'date', 'days_out', 'rehab', 'note'],
 } as const
 export type TableName = keyof typeof COLUMNS
 
 /** Ordre d'écriture : parents avant enfants. Les suppressions se font dans l'ordre inverse. */
-export const WRITE_ORDER: TableName[] = ['exercises', 'goals', 'programs', 'goal_measurements', 'program_sessions', 'workouts', 'sleep_entries', 'suggestions']
+export const WRITE_ORDER: TableName[] = ['exercises', 'goals', 'programs', 'goal_measurements', 'program_sessions', 'workouts', 'sleep_entries', 'suggestions', 'wellness', 'injuries']
 
 /** Valeurs par défaut pour les données anciennes (champs ajoutés depuis). */
 const DEFAULTS: Partial<Record<TableName, Record<string, unknown>>> = {
   sleep_entries: { kind: 'night', source: 'manuel' },
-  workouts: { source: 'manuel', notes: '', title: '', details: {} },
+  workouts: { source: 'manuel', notes: '', title: '', details: {}, exercises_done: [] },
+  wellness: { pains: [], note: '' },
+  injuries: { note: '', rehab: false },
   goal_measurements: { note: '' },
   program_sessions: { exercises: [], content: '' },
   programs: { description: '', collective_days: [] },
@@ -54,6 +58,8 @@ export function stateToTables(s: State): Tables {
     workouts: s.workouts.map((w) => pick('workouts', w as never)),
     sleep_entries: s.sleep.map((n) => pick('sleep_entries', n as never)),
     suggestions: (s.suggestions ?? []).map((x) => pick('suggestions', { ...x, created_at: iso(x.created_at), status_at: iso(x.status_at) })),
+    wellness: (s.wellness ?? []).map((x) => pick('wellness', x as never)),
+    injuries: (s.injuries ?? []).map((x) => pick('injuries', x as never)),
   }
 }
 
@@ -76,7 +82,7 @@ export function tablesToState(t: Tables, nextId = 1): State {
       .map((ps) => strip(ps, 'program_id')),
   }))
   const custom = norm('exercises', t.exercises.filter((e) => e.is_custom)) as unknown as Exercise[]
-  const all = [...t.goals, ...t.goal_measurements, ...t.programs, ...t.program_sessions, ...t.workouts, ...t.sleep_entries, ...t.suggestions, ...t.exercises]
+  const all = [...t.goals, ...t.goal_measurements, ...t.programs, ...t.program_sessions, ...t.workouts, ...t.sleep_entries, ...t.suggestions, ...t.exercises, ...t.wellness, ...t.injuries]
   return {
     nextId: Math.max(nextId, ...all.map((r) => r.id + 1)),
     exercises: [...seedExercises(), ...custom],
@@ -85,6 +91,8 @@ export function tablesToState(t: Tables, nextId = 1): State {
     workouts: norm('workouts', t.workouts) as unknown as WorkoutRec[],
     sleep: norm('sleep_entries', t.sleep_entries) as unknown as SleepEntry[],
     suggestions: norm('suggestions', t.suggestions).map((x) => ({ ...x, created_at: iso(x.created_at), status_at: iso(x.status_at) })) as unknown as Suggestion[],
+    wellness: norm('wellness', t.wellness) as unknown as Wellness[],
+    injuries: norm('injuries', t.injuries) as unknown as Injury[],
   }
 }
 

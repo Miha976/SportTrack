@@ -1,5 +1,5 @@
 // Métadonnées d'affichage : modules (couleur d'accent par écran) et catégories (couleurs de données).
-import type { Category, Intensity, Metric } from './types'
+import type { BodySide, BodyZone, Category, Intensity, Metric, PainTrend } from './types'
 
 export type ModuleKey =
   | 'settings'
@@ -99,3 +99,30 @@ export const RPE_LABEL: Record<number, string> = {
   9: 'Quasi max',
   10: 'Maximal',
 }
+
+// ------------------------------------------------------------------ Bien-être et corps
+
+export const BODY_ZONES: { value: BodyZone; label: string }[] = [
+  { value: 'ischio', label: 'Ischio' }, { value: 'adducteur', label: 'Adducteur / aine' }, { value: 'quadriceps', label: 'Quadriceps' },
+  { value: 'mollet', label: 'Mollet' }, { value: 'genou', label: 'Genou' }, { value: 'cheville', label: 'Cheville' },
+  { value: 'hanche', label: 'Hanche' }, { value: 'dos', label: 'Dos' }, { value: 'pied', label: 'Pied' }, { value: 'autre', label: 'Autre' },
+]
+export const zoneLabel = (z: string) => BODY_ZONES.find((x) => x.value === z)?.label ?? z
+export const SIDES: { value: BodySide; label: string }[] = [
+  { value: 'gauche', label: 'Gauche' }, { value: 'droite', label: 'Droite' }, { value: 'deux', label: 'Les deux' },
+]
+export const TRENDS: { value: PainTrend; label: string }[] = [
+  { value: 'mieux', label: 'Mieux' }, { value: 'pareil', label: 'Pareil' }, { value: 'pire', label: 'Moins bien' },
+]
+
+/** Les 4 questions du matin (indice de Hooper simplifié), notées de 1 à 5 : 5 = très bien. */
+export const WELLNESS_ITEMS = [
+  { key: 'sleep', label: 'Sommeil', low: 'très mauvais', high: 'excellent' },
+  { key: 'energy', label: 'Énergie', low: 'épuisé', high: 'très frais' },
+  { key: 'muscles', label: 'Muscles', low: 'très courbaturé', high: 'aucune courbature' },
+  { key: 'mood', label: 'Stress', low: 'très stressé', high: 'détendu' },
+] as const
+export type WellnessKey = (typeof WELLNESS_ITEMS)[number]['key']
+
+/** Couleur d'une douleur selon la règle des feux tricolores (vert 0–3, orange 4–5, rouge ≥ 6). */
+export const painColor = (i: number) => (i >= 6 ? '#dc3c3d' : i >= 4 ? '#fbb315' : '#0aac23')

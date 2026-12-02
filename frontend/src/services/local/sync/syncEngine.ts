@@ -7,7 +7,7 @@
 // quand l'app revient au premier plan, et toutes les 2 min tant qu'elle est ouverte.
 // Comment ? lecture distante → fusion à 3 voies (base = dernier état synchronisé de CET appareil)
 // → écriture des écarts. GitHub : écriture conditionnelle au sha (conflit → on recommence).
-import { SCHEMA_VERSION, getExtra, onLocalChange, parseBackup, removeExtra, replaceAll, setExtra, snapshot, storeInfo, type State } from '../db'
+import { SCHEMA_VERSION, emptyState, getExtra, onLocalChange, parseBackup, removeExtra, replaceAll, setExtra, snapshot, storeInfo, type State } from '../db'
 import { checkRepo, GithubError, readFile, writeFile, type GithubConfig } from './github'
 import { isEmptyState, merge3, sameData, TABLES } from './merge'
 import * as Sb from './supabase'
@@ -54,7 +54,7 @@ interface Remote {
 
 const serialize = (s: State) => JSON.stringify({ app: 'footprog', schema: SCHEMA_VERSION, exported_at: new Date().toISOString(), data: s }, null, 1)
 const device = () => (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'téléphone' : 'ordinateur')
-const EMPTY: State = { nextId: 1, exercises: [], goals: [], programs: [], workouts: [], sleep: [], suggestions: [] }
+const EMPTY: State = emptyState()
 
 const githubRemote = (cfg: GithubConfig): Remote => ({
   id: 'github',

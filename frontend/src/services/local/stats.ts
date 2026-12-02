@@ -1,5 +1,5 @@
 // Port TypeScript de backend/app/services/stats.py (mêmes règles, mêmes résultats).
-import { CATEGORIES } from '../../models/catalog'
+import { CATEGORIES, zoneLabel } from '../../models/catalog'
 import { addDays, mondayOf, todayISO } from '../../models/dates'
 import type { AcwrZone, Category, Goal, LoadPoint, PlannedSession, Readiness, ReadinessFactor, WeekStats } from '../../models/types'
 import { S, type GoalRec, type WorkoutRec } from './db'
@@ -87,8 +87,24 @@ export function readiness(today = todayISO()): Readiness {
   const y = addDays(today, -1)
   if (sessionsBetween(y, y).some((w) => w.category === 'match' || (w.rpe ?? 0) >= 8)) add('Séance/match intense hier', -8)
 
+  // Bien-être du matin (1–5, 3 = neutre) et douleurs (feux tricolores : 0–3 / 4–5 / ≥ 6).
+  const well = (S().wellness ?? []).filter((w) => w.date === today).sort((a, b) => b.id - a.id)[0]
+  let worst: { zone: string; intensity: number } | null = null
+  if (well) {
+    if (well.energy) add(`Énergie ${well.energy}/5`, (well.energy - 3) * 4)
+    if (well.muscles) add(`Muscles ${well.muscles}/5`, (well.muscles - 3) * 4)
+    worst = [...well.pains].sort((a, b) => b.intensity - a.intensity)[0] ?? null
+    if (worst && worst.intensity >= 6) add(`Douleur ${zoneLabel(worst.zone).toLowerCase()} ${worst.intensity}/10`, -25)
+    else if (worst && worst.intensity >= 4) add(`Gêne ${zoneLabel(worst.zone).toLowerCase()} ${worst.intensity}/10`, -12)
+    else if (worst && worst.intensity > 0) add(`Légère gêne ${zoneLabel(worst.zone).toLowerCase()} ${worst.intensity}/10`, -3)
+  }
+
   score = Math.max(0, Math.min(100, score))
-  const advice = score >= 75
+  const advice = worst && worst.intensity >= 6
+    ? `Douleur ${zoneLabel(worst.zone).toLowerCase()} importante : pas d'effort intense ni de sprint. Si elle persiste, consulte un kiné ou un médecin.`
+    : worst && worst.intensity >= 4 && score >= 55
+      ? `Séance modérée seulement (gêne ${zoneLabel(worst.zone).toLowerCase()}) : pas de sprint ni de travail excentrique à fond.`
+      : score >= 75
     ? 'Feu vert : séance intense possible (fractionné, appuis).'
     : score >= 55 ? 'Séance modérée conseillée : technique au mur, renfo léger, footing.'
       : 'Priorité récupération : mobilité, étirements, sommeil.'

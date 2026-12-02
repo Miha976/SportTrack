@@ -274,3 +274,18 @@ input[type=range] { accent-color: var(--accent); width: 100%; }
 .quick-add .btn { flex-direction: column; gap: 4px; padding: 10px 4px; font-size: 12.5px; min-height: 58px; }
 .week .pill { cursor: pointer; }
 .insight-head { width: 100%; gap: 8px; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; font: inherit; }
+
+/* Bien-être du matin */
+.wellness-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.wellness-label { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.wellness-label > span:first-child { font-weight: 600; }
+.wellness-row .seg button { min-width: 40px; min-height: 36px; padding: 6px 0; }
+.pain-box { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--border); border-left: 4px solid var(--c); }
+.check-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 0; }
+.check-list label { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--border); cursor: pointer; }
+.check-list label.off { opacity: .55; text-decoration: line-through; }
+.check-list input { width: 18px; height: 18px; accent-color: var(--accent); }
+@media (max-width: 520px) {
+  .wellness-row { grid-template-columns: 1fr; gap: 4px; }
+  .wellness-row .seg { display: grid; grid-template-columns: repeat(5, 1fr); }
+}

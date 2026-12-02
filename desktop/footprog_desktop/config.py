@@ -12,4 +12,4 @@ SUPABASE_PUBLISHABLE_KEY = os.environ.get("FOOTPROG_SUPABASE_KEY", "sb_publishab
 DATA_DIR = Path(os.environ.get("FOOTPROG_DATA_DIR", user_data_dir("FootProg", "FootProg")))
 
 # Tables lues (mêmes noms que supabase/migrations).
-TABLES = ("exercises", "goals", "goal_measurements", "programs", "program_sessions", "workouts", "sleep_entries", "suggestions")
+TABLES = ("exercises", "goals", "goal_measurements", "programs", "program_sessions", "workouts", "sleep_entries", "suggestions", "wellness", "injuries")

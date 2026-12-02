@@ -23,12 +23,16 @@ export function PlannedSessionModal(props: {
   const [rpe, setRpe] = useState(defaultRpe(s.intensity))
   const [duration, setDuration] = useState<number | null>(p.scaled_duration_min)
   const [notes, setNotes] = useState('')
+  // Exercices cochés comme faits (tous par défaut) : le coach s'en sert (Nordic, Copenhague, équilibre…).
+  const [done, setDone] = useState<Set<number>>(() => new Set(s.exercises.map((_, i) => i)))
+  const toggle = (i: number) => setDone((d) => { const n = new Set(d); if (n.has(i)) n.delete(i); else n.add(i); return n })
+  const exercisesDone = () => s.exercises.filter((_, i) => done.has(i)).map((e) => e.name)
   return (
     <Modal title={s.title} onClose={props.onClose} accent="#60a5fa"
       footer={p.done_session_id ? <span className="badge" style={cssVars({ '--c': '#0aac23' })}><Check size={13} /> Séance déjà enregistrée</span> : (
         <>
           {props.onEditTemplate && <button className="btn ghost" onClick={props.onEditTemplate}><Pencil size={14} /> Modifier le modèle</button>}
-          <button className="btn primary" disabled={props.busy} onClick={() => props.onLog({ rpe, duration_min: duration ?? p.scaled_duration_min, notes })}><Check size={16} /> J'ai fait cette séance</button>
+          <button className="btn primary" disabled={props.busy} onClick={() => props.onLog({ rpe, duration_min: duration ?? p.scaled_duration_min, notes, exercises_done: exercisesDone() })}><Check size={16} /> J'ai fait cette séance</button>
         </>
       )}>
       <div className="row wrap" style={{ gap: 8, marginBottom: 14 }}>
@@ -38,7 +42,20 @@ export function PlannedSessionModal(props: {
         <span className="tag">{fmtMinutes(p.scaled_duration_min)} · intensité {INTENSITY_LABEL[s.intensity].toLowerCase()}</span>
       </div>
       {s.content && <p className="muted" style={{ marginTop: 0 }}>{s.content}</p>}
-      {s.exercises.length > 0 && (
+      {s.exercises.length > 0 && !p.done_session_id && (
+        <>
+          <div className="faint" style={{ marginTop: 6 }}>Décoche ce que tu n'as pas fait :</div>
+          <div className="check-list">
+            {s.exercises.map((e, i) => (
+              <label key={i} className={done.has(i) ? '' : 'off'}>
+                <input type="checkbox" checked={done.has(i)} onChange={() => toggle(i)} />
+                <span style={{ flex: 1, minWidth: 0 }}><b style={{ fontWeight: 600 }}>{e.name}</b><span className="faint"> {exLine(e) && `· ${exLine(e)}`}</span></span>
+              </label>
+            ))}
+          </div>
+        </>
+      )}
+      {s.exercises.length > 0 && p.done_session_id && (
         <table className="table">
           <thead><tr><th>Exercice</th><th>Volume</th></tr></thead>
           <tbody>{s.exercises.map((e, i) => <tr key={i}><td>{e.name}</td><td className="muted">{exLine(e) || '—'}</td></tr>)}</tbody>

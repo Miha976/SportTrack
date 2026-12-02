@@ -1,5 +1,5 @@
 // État en mémoire + persistance par seaux. Source de vérité unique du mode sans serveur.
-import type { Exercise, Goal, Program, SleepEntry, Suggestion, Workout } from '../../models/types'
+import type { Exercise, Goal, Injury, Program, SleepEntry, Suggestion, Wellness, Workout } from '../../models/types'
 import { pickStore, type Bucket, type Store } from './store'
 
 export type GoalRec = Omit<Goal, 'current_value' | 'progress_pct'>
@@ -13,10 +13,13 @@ export interface State {
   workouts: WorkoutRec[]
   sleep: SleepEntry[]
   suggestions: Suggestion[]
+  wellness: Wellness[]
+  injuries: Injury[]
 }
 
 export const SCHEMA_VERSION = 1
-const empty = (): State => ({ nextId: 1, exercises: [], goals: [], programs: [], workouts: [], sleep: [], suggestions: [] })
+export const emptyState = (): State => ({ nextId: 1, exercises: [], goals: [], programs: [], workouts: [], sleep: [], suggestions: [], wellness: [], injuries: [] })
+const empty = emptyState
 
 let state: State = empty()
 let store: Store | null = null
@@ -51,12 +54,13 @@ export const setExtra = async (key: string, value: unknown) => {
 }
 export const removeExtra = async (key: string) => { if (store) await store.remove(key) }
 
-export const monthKey = (prefix: 'workouts' | 'sleep', date: string) => `${prefix}-${date.slice(0, 7)}`
+export const monthKey = (prefix: 'workouts' | 'sleep' | 'wellness', date: string) => `${prefix}-${date.slice(0, 7)}`
 export const touch = (...keys: string[]) => keys.forEach((k) => dirty.add(k))
 export const touchAll = () => {
-  ;['meta', 'exercises', 'goals', 'programs', 'suggestions'].forEach((k) => dirty.add(k))
+  ;['meta', 'exercises', 'goals', 'programs', 'suggestions', 'injuries'].forEach((k) => dirty.add(k))
   state.workouts.forEach((w) => dirty.add(monthKey('workouts', w.date)))
   state.sleep.forEach((s) => dirty.add(monthKey('sleep', s.date)))
+  state.wellness.forEach((x) => dirty.add(monthKey('wellness', x.date)))
 }
 
 function bucketFor(key: string): Bucket | null {
@@ -65,9 +69,10 @@ function bucketFor(key: string): Bucket | null {
   if (key === 'goals') return { items: state.goals }
   if (key === 'programs') return { items: state.programs }
   if (key === 'suggestions') return { items: state.suggestions }
+  if (key === 'injuries') return { items: state.injuries }
   const [prefix, ...rest] = key.split('-')
   const month = rest.join('-')
-  const list = prefix === 'workouts' ? state.workouts : prefix === 'sleep' ? state.sleep : null
+  const list = prefix === 'workouts' ? state.workouts : prefix === 'sleep' ? state.sleep : prefix === 'wellness' ? state.wellness : null
   if (!list) return null
   const items = (list as { date: string }[]).filter((x) => x.date.startsWith(month))
   return items.length ? { items } : null
@@ -97,9 +102,11 @@ function fromBuckets(b: Record<string, Bucket>): State {
   s.goals = items<GoalRec>('goals')
   s.programs = items<Program>('programs')
   s.suggestions = items<Suggestion>('suggestions')
+  s.injuries = items<Injury>('injuries')
   for (const [k, v] of Object.entries(b)) {
     if (k.startsWith('workouts-')) s.workouts.push(...((v.items as WorkoutRec[]) ?? []))
     if (k.startsWith('sleep-')) s.sleep.push(...((v.items as SleepEntry[]) ?? []))
+    if (k.startsWith('wellness-')) s.wellness.push(...((v.items as Wellness[]) ?? []))
   }
   return s
 }
@@ -120,7 +127,8 @@ export async function replaceAll(next: State, silent = false) {
   const oldKeys = new Set<string>()
   state.workouts.forEach((w) => oldKeys.add(monthKey('workouts', w.date)))
   state.sleep.forEach((s) => oldKeys.add(monthKey('sleep', s.date)))
-  state = next
+  state.wellness.forEach((x) => oldKeys.add(monthKey('wellness', x.date)))
+  state = { ...empty(), ...next }
   oldKeys.forEach((k) => dirty.add(k))
   touchAll()
   await flush(silent)

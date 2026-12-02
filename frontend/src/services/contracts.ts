@@ -6,9 +6,9 @@
 //  - « bureau »  : création, édition, analyse, imports. Utilisé par les écrans masqués en version
 //                  allégée ; ces interfaces disparaîtront avec eux quand le client Python les reprendra.
 import type {
-  Dashboard, Exercise, GenerateRequest, Goal, GoalInput, Id, ImportResult, ISODate, LoadPoint, PlannedSession,
-  Program, ProgramInput, ProgramSession, ProgramSessionInput, Readiness, SleepEntry, SleepInput, Suggestion,
-  SuggestionCategory, SuggestionStatus, WeekStats, Workout, WorkoutInput,
+  Dashboard, Exercise, GenerateRequest, Goal, GoalInput, Id, ImportResult, Injury, InjuryInput, ISODate, LoadPoint,
+  PlannedSession, Program, ProgramInput, ProgramSession, ProgramSessionInput, Readiness, SleepEntry, SleepInput, Suggestion,
+  SuggestionCategory, SuggestionStatus, WeekStats, Wellness, WellnessInput, Workout, WorkoutInput,
 } from '../models/types'
 
 // ------------------------------------------------------------------ mobile
@@ -45,6 +45,23 @@ export interface PlanningReader {
 export interface TodayReader {
   dashboard(): Promise<Dashboard>
   readiness(): Promise<Readiness>
+}
+
+/** Bien-être du matin (une entrée par jour) et douleurs. */
+export interface WellnessRepository {
+  /** Entrée du jour donné, ou null. */
+  get(date: ISODate): Promise<Wellness | null>
+  /** Dernières entrées, plus récentes d'abord. */
+  list(limit?: number): Promise<Wellness[]>
+  /** Crée ou remplace l'entrée de cette date. */
+  save(w: WellnessInput): Promise<Wellness>
+}
+
+/** Antécédents de blessures. */
+export interface InjuryRepository {
+  list(): Promise<Injury[]>
+  save(i: InjuryInput, id?: Id): Promise<Injury>
+  remove(id: Id): Promise<void>
 }
 
 export interface SuggestionQuery { category?: SuggestionCategory; includeClosed?: boolean }
@@ -99,6 +116,8 @@ export interface MobileDataSource {
   programRepository: PlanningReader
   statsRepository: TodayReader
   suggestionRepository: SuggestionRepository
+  wellnessRepository: WellnessRepository
+  injuryRepository: InjuryRepository
 }
 
 /** Version complète (transition) : mobile + écrans bureau. */

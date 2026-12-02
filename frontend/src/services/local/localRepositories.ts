@@ -3,12 +3,13 @@ import { addDays, mondayOf, todayISO } from '../../models/dates'
 import type {
   Dashboard, Exercise, GenerateRequest, Goal, GoalInput, ImportResult, LoadPoint, PlannedSession, Program,
   ProgramInput, ProgramSession, ProgramSessionInput, Readiness, SleepEntry, SleepInput, WeekStats, Workout, WorkoutInput,
+  Injury, InjuryInput, Wellness, WellnessInput,
 } from '../../models/types'
 import type {
   AnalyticsReader, ExerciseRepository, GoalAdmin, GoalReader, ImportRepository, PlanningReader, ProgramAdmin,
-  SleepRepository, SuggestionRepository, TodayReader, WorkoutRepository,
+  InjuryRepository, SleepRepository, SuggestionRepository, TodayReader, WellnessRepository, WorkoutRepository,
 } from '../contracts'
-import { exportState, flush, monthKey, newId, parseBackup, replaceAll, S, storeInfo, touch, type WorkoutRec } from './db'
+import { emptyState, exportState, flush, monthKey, newId, parseBackup, replaceAll, S, storeInfo, touch, type WorkoutRec } from './db'
 import { generateWeek } from './generator'
 import { parseActivity, parseSleepCsv } from './importers'
 import { demoState, seedExercises } from './seed'
@@ -186,6 +187,38 @@ export const sleepRepository: SleepRepository = {
   },
 }
 
+// ------------------------------------------------------------------ Bien-être et antécédents
+const latestFirst = <T extends { date: string; id: number }>(xs: T[]) => sortDesc(xs)
+
+export const wellnessRepository: WellnessRepository = {
+  get: async (date) => clone(latestFirst(S().wellness.filter((x) => x.date === date))[0] ?? null),
+  list: async (limit = 30) => latestFirst(S().wellness).slice(0, limit).map(clone),
+  save: async (w: WellnessInput) => {
+    // Une entrée par jour : on remplace la plus récente de la date (et on retire d'éventuels doublons d'un autre appareil).
+    const same = latestFirst(S().wellness.filter((x) => x.date === w.date))
+    let rec: Wellness | undefined = same[0]
+    if (same.length > 1) S().wellness = S().wellness.filter((x) => x.date !== w.date || x === rec)
+    if (!rec) { rec = { ...clone(w), id: newId() }; S().wellness.push(rec) } else Object.assign(rec, clone(w))
+    await save(monthKey('wellness', w.date))
+    return clone(rec)
+  },
+}
+
+export const injuryRepository: InjuryRepository = {
+  list: async () => latestFirst(S().injuries).map(clone),
+  save: async (i: InjuryInput, id?: number) => {
+    let rec: Injury | undefined = id !== undefined ? S().injuries.find((x) => x.id === id) : undefined
+    if (id !== undefined && !rec) throw notFound('Antécédent')
+    if (!rec) { rec = { ...clone(i), id: newId() }; S().injuries.push(rec) } else Object.assign(rec, clone(i))
+    await save('injuries')
+    return clone(rec)
+  },
+  remove: async (id) => {
+    S().injuries = S().injuries.filter((x) => x.id !== id)
+    await save('injuries')
+  },
+}
+
 // ------------------------------------------------------------------ Stats
 export const statsRepository: TodayReader & AnalyticsReader = {
   dashboard: async (): Promise<Dashboard> => {
@@ -289,5 +322,5 @@ export const dataRepository = {
   exportJson: () => exportState(),
   importJson: async (text: string) => replaceAll(parseBackup(text)),
   loadDemo: async () => replaceAll(demoState()),
-  reset: async () => replaceAll({ nextId: 100, exercises: seedExercises(), goals: [], programs: [], workouts: [], sleep: [], suggestions: [] }),
+  reset: async () => replaceAll({ ...emptyState(), nextId: 100, exercises: seedExercises() }),
 }

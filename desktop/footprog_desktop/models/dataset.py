@@ -16,12 +16,15 @@ COLUMNS: dict[str, list[str]] = {
     "goal_measurements": ["id", "goal_id", "date", "value", "note"],
     "programs": ["id", "name", "description", "start_date", "weeks", "progression_pct", "deload_every", "active", "collective_days", "match_day"],
     "program_sessions": ["id", "program_id", "day_of_week", "category", "title", "duration_min", "intensity", "content", "exercises"],
-    "workouts": ["id", "date", "category", "title", "duration_min", "distance_km", "avg_hr", "max_hr", "calories", "rpe", "notes", "source", "external_id", "program_session_id", "details"],
+    "workouts": ["id", "date", "category", "title", "duration_min", "distance_km", "avg_hr", "max_hr", "calories", "rpe", "notes", "source", "external_id", "program_session_id", "details", "exercises_done"],
     "sleep_entries": ["id", "date", "kind", "bedtime", "wake_time", "duration_min", "quality", "deep_min", "rem_min", "light_min", "awake_min", "awakenings", "resting_hr", "hrv_ms", "source"],
     "suggestions": ["id", "key", "rule", "source", "category", "priority", "title", "reason", "actions", "metrics", "created_at", "valid_until", "status", "status_at"],
+    "wellness": ["id", "date", "sleep", "energy", "muscles", "mood", "pains", "note"],
+    "injuries": ["id", "zone", "side", "date", "days_out", "rehab", "note"],
 }
 DATE_COLUMNS = {"goals": ["start_date", "deadline"], "goal_measurements": ["date"], "programs": ["start_date"],
-                "workouts": ["date"], "sleep_entries": ["date"], "suggestions": ["valid_until"]}
+                "workouts": ["date"], "sleep_entries": ["date"], "suggestions": ["valid_until"],
+                "wellness": ["date"], "injuries": ["date"]}
 
 
 def frame(table: str, rows: list[dict]) -> pd.DataFrame:
@@ -86,4 +89,6 @@ def flatten_backup(state: dict) -> dict[str, list[dict]]:
         "workouts": d.get("workouts", []),
         "sleep_entries": d.get("sleep", []),
         "suggestions": d.get("suggestions", []),
+        "wellness": d.get("wellness", []),
+        "injuries": d.get("injuries", []),
     }

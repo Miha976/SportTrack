@@ -6,7 +6,7 @@ import type {
 } from '../models/types'
 import type {
   AnalyticsReader, ExerciseRepository, GoalAdmin, GoalReader, ImportRepository, PlanningReader, ProgramAdmin,
-  SleepRepository, SuggestionRepository, TodayReader, WorkoutRepository,
+  InjuryRepository, SleepRepository, SuggestionRepository, TodayReader, WellnessRepository, WorkoutRepository,
 } from './contracts'
 import { http, qs } from './http'
 
@@ -79,4 +79,17 @@ export const importRepository: ImportRepository = {
 export const suggestionRepository: SuggestionRepository = {
   list: async () => [],
   setStatus: async () => { throw new Error('Suggestions indisponibles sur la version serveur locale') },
+}
+
+// Bien-être et antécédents : uniquement en mode sans serveur (synchronisé par le compte Supabase).
+const noServer = () => { throw new Error('Indisponible sur la version serveur locale') }
+export const wellnessRepository: WellnessRepository = {
+  get: async () => null,
+  list: async () => [],
+  save: async () => noServer(),
+}
+export const injuryRepository: InjuryRepository = {
+  list: async () => [],
+  save: async () => noServer(),
+  remove: async () => noServer(),
 }

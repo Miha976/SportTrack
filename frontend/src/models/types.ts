@@ -135,6 +135,8 @@ export interface WorkoutInput {
   notes: string
   program_session_id: Id | null
   details: Record<string, number | string>
+  /** Exercices du modèle cochés comme faits (absent sur les anciennes séances). */
+  exercises_done?: string[]
 }
 
 export interface Workout extends WorkoutInput {
@@ -254,3 +256,41 @@ export interface Suggestion {
   status: SuggestionStatus
   status_at: ISODateTime | null
 }
+
+// ------------------------------------------------------------------ Bien-être, douleurs, antécédents
+
+export type BodyZone = 'ischio' | 'adducteur' | 'quadriceps' | 'mollet' | 'genou' | 'cheville' | 'hanche' | 'dos' | 'pied' | 'autre'
+export type BodySide = 'gauche' | 'droite' | 'deux'
+export type PainTrend = 'mieux' | 'pareil' | 'pire'
+
+export interface Pain {
+  zone: BodyZone
+  side: BodySide | null
+  /** 0 à 10 */
+  intensity: number
+  /** Par rapport à la veille (vide la première fois). */
+  trend: PainTrend | null
+}
+
+/** Questionnaire du matin : notes de 1 (mauvais) à 5 (très bien). */
+export interface WellnessInput {
+  date: ISODate
+  sleep: number | null
+  energy: number | null
+  muscles: number | null
+  mood: number | null
+  pains: Pain[]
+  note: string
+}
+export interface Wellness extends WellnessInput { id: Id }
+
+export interface InjuryInput {
+  zone: BodyZone
+  side: BodySide | null
+  /** Date approximative (le 1er du mois si on ne sait plus le jour). */
+  date: ISODate
+  days_out: number | null
+  rehab: boolean
+  note: string
+}
+export interface Injury extends InjuryInput { id: Id }

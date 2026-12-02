@@ -38,9 +38,14 @@ export function SleepPage() {
   const s = vm.stats
   const f1 = (v: number | null) => (v === null ? '—' : v.toFixed(1))
 
+  const advice = IS_LOCAL
+    ? <SuggestionsCard vm={sugg} title="Mes conseils sommeil" expandAll={!UI_LITE} compact={UI_LITE} limit={2} className="mt"
+        sub={`D'après tes ${Math.min(vm.nights.length, 14)} dernières nuits et tes séances`}
+        footer={<div className="faint mt">{UI_LITE ? 'Repères généraux, pas un avis médical.' : "Repères généraux d'hygiène du sommeil, pas un avis médical. Insomnie qui dure, ronflements avec pauses respiratoires ou somnolence en journée : consulte un médecin."}</div>} />
+    : !vm.loading && <Insights items={vm.insights} nights={Math.min(vm.nights.length, 14)} />
   return (
     <ModulePage module="sleep" icon={MODULE_ICON.sleep(16)}
-      subtitle="Le sommeil est ton premier outil de récupération. Saisie manuelle ou import depuis ta montre."
+      subtitle={UI_LITE ? undefined : 'Le sommeil est ton premier outil de récupération. Saisie manuelle ou import depuis ta montre.'}
       actions={<>
         <button className="btn" onClick={() => vm.openCreate('nap')}><Coffee size={16} /> Sieste</button>
         <button className="btn primary" onClick={() => vm.openCreate('night')}><Plus size={16} /> Saisir ma nuit</button>
@@ -53,11 +58,7 @@ export function SleepPage() {
         <Card><Stat label="Qualité ressentie" value={f1(s.quality7)} unit="/ 5" hint={s.napCount7 ? `+ ${s.napCount7} sieste(s), ${s.napMin7} min sur 7 nuits` : s.hrv7 ? `VFC ${Math.round(s.hrv7)} ms · FC repos ${Math.round(s.rhr7 ?? 0)}` : 'Siestes : bouton « Sieste »'} /></Card>
       </div>}
 
-      {IS_LOCAL
-        ? <SuggestionsCard vm={sugg} title="Mes conseils sommeil" expandAll className="mt"
-            sub={`D'après tes ${Math.min(vm.nights.length, 14)} dernières nuits et tes séances`}
-            footer={<div className="faint mt">Repères généraux d'hygiène du sommeil, pas un avis médical. Insomnie qui dure, ronflements avec pauses respiratoires ou somnolence en journée : consulte un médecin.</div>} />
-        : !vm.loading && <Insights items={vm.insights} nights={Math.min(vm.nights.length, 14)} />}
+      {!UI_LITE && advice}
 
       {vm.loading && !vm.entries.length ? <div className="mt"><Skeleton h={260} /></div> : vm.entries.length === 0 ? (
         <Card className="mt"><Empty icon="😴" title="Aucune nuit enregistrée"><button className="btn primary" onClick={() => vm.openCreate('night')}>Saisir ma première nuit</button></Empty></Card>
@@ -122,12 +123,12 @@ export function SleepPage() {
 
           </>)}
 
-          <Card title={UI_LITE ? '7 derniers jours' : 'Historique'} className="mt">
+          {UI_LITE ? <Last7 vm={vm} /> : <Card title="Historique" className="mt">
             <div className="table-wrap">
               <table className="table">
                 <thead><tr><th>Date</th><th>Type</th><th>Coucher</th><th>Réveil</th><th>Durée</th><th>Qualité</th><th>Réveils</th><th>VFC</th><th>FC repos</th><th>Source</th><th /></tr></thead>
                 <tbody>
-                  {(UI_LITE ? vm.entries.filter((n) => n.date >= addDays(todayISO(), -6)) : vm.entries.slice(0, 28)).map((n) => (
+                  {vm.entries.slice(0, 28).map((n) => (
                     <tr key={n.id}>
                       <td style={{ textTransform: 'capitalize' }}>{fmtDate(n.date)}</td><td>{n.kind === 'nap' ? <span className="tag">☕ Sieste</span> : <span className="tag">🌙 Nuit</span>}</td><td>{n.bedtime ?? '—'}</td><td>{n.wake_time ?? '—'}</td>
                       <td><b style={{ color: n.kind === 'nap' ? undefined : n.duration_min >= SLEEP_TARGET_H * 60 ? '#4ade80' : n.duration_min < 360 ? '#f87171' : undefined }}>{fmtMinutes(n.duration_min)}</b></td>
@@ -141,11 +142,38 @@ export function SleepPage() {
                 </tbody>
               </table>
             </div>
-          </Card>
+          </Card>}
         </>
       )}
+      {UI_LITE && advice}
       {vm.editing && <SleepEditor vm={vm} />}
     </ModulePage>
+  )
+}
+
+/** Téléphone : les 7 derniers jours en vignettes qui défilent horizontalement (plus récent à gauche). */
+function Last7({ vm }: { vm: ReturnType<typeof useSleepViewModel> }) {
+  const items = vm.entries.filter((n) => n.date >= addDays(todayISO(), -6))
+  return (
+    <Card title="7 derniers jours" sub={items.length ? 'Touche une vignette pour la modifier' : undefined} className="mt">
+      {!items.length ? <p className="faint" style={{ margin: 0 }}>Rien de saisi cette semaine.</p> : (
+        <div className="night-strip" role="list">
+          {items.map((n) => {
+            const nap = n.kind === 'nap'
+            const color = nap ? 'var(--text)' : n.duration_min >= SLEEP_TARGET_H * 60 ? '#4ade80' : n.duration_min < 360 ? '#f87171' : 'var(--text)'
+            return (
+              <button key={n.id} role="listitem" className={`night-tile${nap ? ' nap' : ''}`} onClick={() => vm.openEdit(n)}
+                aria-label={`${nap ? 'Sieste' : 'Nuit'} du ${fmtDate(n.date)}, ${fmtMinutes(n.duration_min)}`}>
+                <span className="faint" style={{ textTransform: 'capitalize' }}>{nap ? '☕ ' : ''}{fmtDate(n.date, { weekday: 'short', day: 'numeric' })}</span>
+                <b style={{ color }}>{fmtMinutes(n.duration_min)}</b>
+                <span className="faint">{n.bedtime && n.wake_time ? `${n.bedtime}–${n.wake_time}` : nap ? 'sieste' : '—'}</span>
+                <span className="night-meta">{n.quality ? <span className="stars-sm">{'★'.repeat(n.quality)}</span> : <span className="faint">—</span>}{n.awakenings ? <span className="faint">· {n.awakenings} rév.</span> : null}</span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </Card>
   )
 }
 
@@ -185,7 +213,12 @@ function SleepEditor({ vm }: { vm: ReturnType<typeof useSleepViewModel> }) {
   const nap = f.kind === 'nap'
   return (
     <Modal title={e.id ? (nap ? 'Modifier la sieste' : 'Modifier la nuit') : nap ? 'Ma sieste' : 'Ma nuit'} onClose={vm.close} accent={ACCENT}
-      footer={<><button className="btn ghost" onClick={vm.close}>Annuler</button><button className="btn primary" disabled={vm.busy} onClick={vm.save}>Enregistrer</button></>}>
+      footer={<>
+        {e.id !== null && (() => { const entry = vm.entries.find((x) => x.id === e.id); return entry ? (
+          <button className="btn ghost" style={{ marginRight: 'auto' }} disabled={vm.busy} onClick={() => confirmThen(nap ? 'Supprimer cette sieste ?' : 'Supprimer cette nuit ?', () => { vm.close(); void vm.remove(entry) })}><Trash2 size={14} /> Supprimer</button>
+        ) : null })()}
+        <button className="btn ghost" onClick={vm.close}>Annuler</button><button className="btn primary" disabled={vm.busy} onClick={vm.save}>Enregistrer</button>
+      </>}>
       <div className="form">
         <ErrorBox error={vm.error} />
         <Seg value={f.kind} onChange={(v) => vm.update({ kind: v })} options={[{ value: 'night', label: '🌙 Nuit' }, { value: 'nap', label: '☕ Sieste' }]} />

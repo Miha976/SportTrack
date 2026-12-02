@@ -8,17 +8,17 @@ export function ReadinessRing({ r, compact }: { r: Readiness; compact?: boolean 
   const R = 56
   const C = 2 * Math.PI * R
   return (
-    <div className="ring-wrap">
-      <div className="ring" aria-label={`Forme du jour ${r.score} sur 100 : ${st.label}`}>
-        <svg viewBox="0 0 132 132" width="132" height="132">
+    <div className={`ring-wrap${compact ? ' compact' : ''}`}>
+      <div className={`ring${compact ? ' sm' : ''}`} aria-label={`Forme du jour ${r.score} sur 100 : ${st.label}`}>
+        <svg viewBox="0 0 132 132" width={compact ? 84 : 132} height={compact ? 84 : 132}>
           <circle cx="66" cy="66" r={R} fill="none" stroke="#222c3d" strokeWidth="12" />
           <circle cx="66" cy="66" r={R} fill="none" stroke={st.color} strokeWidth="12" strokeLinecap="round"
             strokeDasharray={`${(C * r.score) / 100} ${C}`} transform="rotate(-90 66 66)" />
         </svg>
         <div className="num"><div><b>{r.score}</b><span>{st.icon} {st.label}</span></div></div>
       </div>
-      <div style={{ flex: 1, minWidth: 200 }}>
-        <div style={{ fontWeight: 600, marginBottom: 8 }}>{r.advice}</div>
+      <div style={{ flex: 1, minWidth: compact ? 0 : 200 }}>
+        <div style={{ fontWeight: 600, marginBottom: compact ? 0 : 8 }}>{r.advice}</div>
         {!compact && (
           <div>
             {r.factors.map((f) => (
@@ -29,7 +29,7 @@ export function ReadinessRing({ r, compact }: { r: Readiness; compact?: boolean 
             ))}
           </div>
         )}
-        <div className="faint" style={{ marginTop: 8 }}>Indicateur maison (sommeil, VFC, charge) — à croiser avec tes sensations.</div>
+        {!compact && <div className="faint" style={{ marginTop: 8 }}>Indicateur maison (sommeil, VFC, charge) — à croiser avec tes sensations.</div>}
       </div>
     </div>
   )

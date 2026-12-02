@@ -40,23 +40,16 @@ export function DashboardPage() {
           </div>
         </Card>
       )}
-      <WellnessCard className="mt" onSaved={() => void vm.reload()} />
-      {UI_LITE && <QuickAdd />}
-      <SuggestionsCard vm={sugg} sub="D’après tes nuits, ta forme et ta charge" className="mt" />
       {vm.loading && !d ? <div className="grid g-2"><Skeleton h={200} /><Skeleton h={200} /></div> : d && (
         <>
           <div className="grid g-2">
-            <Card title="Forme du jour" accent style={cssVars({ '--accent': moduleByKey('recovery').color })}
-              action={UI_LITE ? undefined : <Link to="/recuperation" className="btn sm ghost">Détails →</Link>}>
-              <ReadinessRing r={d.readiness} compact />
-            </Card>
 
             <Card title="Au programme aujourd'hui" style={cssVars({ '--accent': moduleByKey('program').color })}
               action={UI_LITE ? undefined : <Link to="/programme" className="btn sm ghost">Programme →</Link>}>
               {d.today_plan.length === 0 ? (
-                <Empty icon="🛋️" title="Rien de prévu aujourd'hui">
-                  <span className="faint">Jour de repos, entraînement club ou match.{UI_LITE && ' Le programme se prépare sur la version bureau.'}</span>
-                </Empty>
+                UI_LITE
+                  ? <div className="empty-line"><span style={{ fontSize: 22 }}>🛋️</span><span><b style={{ color: 'var(--text)' }}>Rien de prévu</b> · repos, club ou match</span></div>
+                  : <Empty icon="🛋️" title="Rien de prévu aujourd'hui"><span className="faint">Jour de repos, entraînement club ou match.</span></Empty>
               ) : (
                 <div className="stack">
                   {d.today_plan.map((p) => (
@@ -75,7 +68,16 @@ export function DashboardPage() {
                 </div>
               )}
             </Card>
+
+            <Card title="Forme du jour" accent style={cssVars({ '--accent': moduleByKey('recovery').color })}
+              action={UI_LITE ? undefined : <Link to="/recuperation" className="btn sm ghost">Détails →</Link>}>
+              <ReadinessRing r={d.readiness} compact />
+            </Card>
           </div>
+
+          <WellnessCard className="mt" onSaved={() => void vm.reload()} />
+          {UI_LITE && <QuickAdd />}
+          <SuggestionsCard vm={sugg} sub="D’après tes nuits, ta forme et ta charge" className="mt" compact={UI_LITE} limit={2} />
 
           {!UI_LITE && <div className="grid g-4 mt">
             <Card><Stat label={<><Timer size={14} /> Volume semaine</>} value={fmtMinutes(d.this_week.total_minutes)} hint={`Semaine dernière : ${fmtMinutes(d.last_week.total_minutes)}`} /></Card>

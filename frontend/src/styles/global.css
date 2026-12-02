@@ -286,6 +286,23 @@ input[type=range] { accent-color: var(--accent); width: 100%; }
 .check-list label.off { opacity: .55; text-decoration: line-through; }
 .check-list input { width: 18px; height: 18px; accent-color: var(--accent); }
 @media (max-width: 520px) {
-  .wellness-row { grid-template-columns: 1fr; gap: 4px; }
-  .wellness-row .seg { display: grid; grid-template-columns: repeat(5, 1fr); }
+  .wellness-row { gap: 8px; }
+  .wellness-label .faint { display: none; }
+  .wellness-row .seg button { min-width: 36px; }
 }
+.empty-line { display: flex; align-items: center; gap: 10px; color: var(--text-2); }
+
+/* Forme du jour compacte */
+.ring-wrap.compact { flex-wrap: nowrap; gap: 14px; }
+.ring.sm { width: 84px; height: 84px; }
+.ring.sm .num b { font-size: 24px; }
+.ring.sm .num span { font-size: 9px; letter-spacing: .04em; }
+
+/* Sommeil : 7 derniers jours en vignettes défilantes */
+.night-strip { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; margin: 0 -4px; padding-left: 4px; scrollbar-width: thin; }
+.night-tile { flex: 0 0 116px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; text-align: left; padding: 10px 11px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--border); color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer; }
+.night-tile b { font-size: 18px; font-family: var(--font-display); }
+.night-tile.nap { border-style: dashed; }
+.night-tile:hover { border-color: var(--border-strong); }
+.night-meta { display: flex; gap: 4px; align-items: center; }
+.stars-sm { color: #fbbf24; letter-spacing: -1px; }

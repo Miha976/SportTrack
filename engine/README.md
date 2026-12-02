@@ -29,6 +29,29 @@ Le moteur fonctionne comme un préparateur physique en trois couches :
 Types d'actions autorisés : `info`, `questionnaire`, `ajouter_echauffement`, `ajouter_exercice`,
 `modifier_seance`, `alleger_seance`, `alleger_semaine`, `decharge`, `alerte_consulter`.
 
+## Exécution (version 1)
+
+Le moteur (`footprog_engine`) tourne dans le client bureau, avec ta session (aucune clé secrète), à chaque
+chargement des données :
+
+1. **faits** (`facts.py`) : charge, ratio aigu/chronique (glissant et EWMA), monotonie, sommeil, programme actif et
+   séances des 8 prochains jours, match et club, bien-être, douleurs, exercices faits, antécédents ;
+2. **règles** (`rules.py`) : une fonction par fiche, appliquée seulement si la fiche est **validée et à jour** ;
+   les contre-indications bloquent (ex. gêne à l'ischio ≥ 3/10 → pas de Nordic ni de sprints) ;
+3. **composition** (`run.py`) : exercices de prévention regroupés en un seul « bloc prévention », une seule alerte de
+   charge à la fois, tri par priorité ;
+4. **réconciliation** : écrit dans `suggestions` (source `engine`) seulement ce qui change. Une suggestion
+   ignorée ou acceptée sur le téléphone n'est jamais recréée ; une suggestion ouverte dont la condition disparaît
+   est retirée. Identifiant = même hachage de la clé que le téléphone (pas de doublon).
+
+Le moteur **propose** : il ne modifie jamais le programme ; « Je m'y mets » enregistre seulement ta décision.
+Les déclencheurs ajustés sont affichés, mais les seuils chiffrés restent ceux des fiches dans cette version ;
+le dosage ajusté est, lui, repris dans les actions.
+
+```bash
+cd engine && python -m pytest tests   # nécessite les dépendances du client bureau (pandas, PyYAML)
+```
+
 ## Validation
 
 La relecture se fait dans le client bureau, écran **Coach · fiches**. Chaque décision est enregistrée dans la

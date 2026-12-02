@@ -300,7 +300,9 @@ export const suggestionRepository: SuggestionRepository = {
     return S().suggestions
       .filter((x) => (q.includeClosed || x.status === 'new' || x.status === 'seen')
         && (!x.valid_until || x.valid_until >= today) && (!q.category || x.category === q.category))
-      .sort((a, b) => PRIO_RANK[a.priority] - PRIO_RANK[b.priority] || b.created_at.localeCompare(a.created_at))
+      // À priorité égale, le coach (fiches validées) passe avant les règles locales de sommeil.
+      .sort((a, b) => PRIO_RANK[a.priority] - PRIO_RANK[b.priority] || Number(b.source === 'engine') - Number(a.source === 'engine')
+        || b.created_at.localeCompare(a.created_at))
       .map(clone)
   },
   setStatus: async (id, status) => {

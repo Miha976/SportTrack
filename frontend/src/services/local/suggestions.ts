@@ -99,7 +99,9 @@ export async function refreshSuggestions(today = todayISO()) {
     }
   }
   const minDate = addDays(today, -HISTORY_DAYS)
-  const kept = s.suggestions.filter((x) =>
+  // Seules les suggestions de ces règles locales sont retirées ici : celles du moteur (source « engine »)
+  // sont gérées par le moteur lui-même.
+  const kept = s.suggestions.filter((x) => x.source !== 'local-rules' ? true :
     x.status === 'new' || x.status === 'seen' ? keys.has(x.key) : x.created_at.slice(0, 10) >= minDate)
   if (kept.length !== s.suggestions.length) { s.suggestions = kept; changed = true }
 

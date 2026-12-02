@@ -91,6 +91,13 @@ class CoachPage(QWidget):
         prow.addWidget(self.bar, 1)
         prow.addWidget(self.bar_label)
         lay.addLayout(prow)
+        erow = QHBoxLayout()
+        self.engine_label = QLabel(objectName="muted")
+        self.engine_btn = QPushButton("Voir les suggestions du jour")
+        self.engine_btn.clicked.connect(self._show_candidates)
+        erow.addWidget(self.engine_label, 1)
+        erow.addWidget(self.engine_btn)
+        lay.addLayout(erow)
         self.banner = QLabel(objectName="muted")
         self.banner.setWordWrap(True)
         lay.addWidget(self.banner)
@@ -172,7 +179,40 @@ class CoachPage(QWidget):
         self.no.clicked.connect(lambda: self._decide("rejetee"))
         self.reset_btn.clicked.connect(lambda: vm.selected and vm.reset(vm.selected))
         vm.changed.connect(self.render)
+        vm.engine_changed.connect(self.render_engine)
         vm.selection_changed.connect(self.render_selected)
+
+    def render_engine(self):
+        self.engine_label.setText(f"🤖 {self.vm.engine_status}" if self.vm.engine_status else "")
+        self.engine_btn.setEnabled(bool(self.vm.candidates))
+
+    def _show_candidates(self):
+        from PySide6.QtWidgets import QDialog, QDialogButtonBox
+        dlg = QDialog(self)
+        dlg.setWindowTitle("Le coach aujourd'hui")
+        dlg.setMinimumWidth(620)
+        lay = QVBoxLayout(dlg)
+        colors = {"high": theme.CRITICAL, "normal": theme.WARN, "low": theme.GOOD}
+        labels = {"high": "Priorité", "normal": "Conseil", "low": "Info"}
+        html = []
+        for c in self.vm.candidates:
+            acts = "".join(f"<li>{escape(a)}</li>" for a in c.actions)
+            html.append(f"<p style='margin:12px 0 2px 0'>{_chip(labels[c.priority], colors[c.priority])} <b style='color:{theme.TEXT}'>{escape(c.title)}</b></p>"
+                        f"<p style='margin:0; color:{theme.TEXT2}'>{escape(c.reason)}</p><ul style='margin:4px 0 0 -20px'>{acts}</ul>"
+                        f"<p style='margin:0; color:{theme.TEXT3}; font-size:12px'>Fiche{'s' if len(c.fiches) > 1 else ''} : {', '.join(c.fiches)}</p>")
+        body = QLabel("".join(html) or "Rien à signaler aujourd'hui.")
+        body.setWordWrap(True)
+        body.setTextFormat(Qt.TextFormat.RichText)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(body)
+        scroll.setMinimumHeight(360)
+        lay.addWidget(QLabel("Ce que le téléphone affiche (les 2 premières en évidence).", objectName="faint"))
+        lay.addWidget(scroll)
+        bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        bb.rejected.connect(dlg.reject)
+        lay.addWidget(bb)
+        dlg.exec()
 
     def _decide(self, status: str):
         f = self.vm.selected

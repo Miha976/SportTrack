@@ -5,7 +5,10 @@ from PySide6.QtCore import QObject, Signal
 
 from ..config import KNOWLEDGE_DIR
 from ..models.dataset import Dataset
+from datetime import date
+
 from ..models.knowledge import THEME_LABEL, Fiche, attach_reviews, load_fiches
+from ..services.coach_engine import Candidate, compute, reconcile
 from .session import SessionViewModel
 
 FILTERS = [("À relire", ("a_valider", "a_revalider")), ("Validées", ("validee",)), ("Rejetées", ("rejetee",)),
@@ -15,6 +18,7 @@ FILTERS = [("À relire", ("a_valider", "a_revalider")), ("Validées", ("validee"
 class CoachViewModel(QObject):
     changed = Signal()
     selection_changed = Signal()
+    engine_changed = Signal()
 
     def __init__(self, session: SessionViewModel, knowledge_dir=KNOWLEDGE_DIR):
         super().__init__()
@@ -25,6 +29,11 @@ class CoachViewModel(QObject):
         self.filter = 0
         self.selected_id: str | None = None
         self.dataset: Dataset | None = None
+        self.today: date | None = None  # fixé par les tests
+        self.candidates: list[Candidate] = []
+        self.engine_status = ""
+        self.engine_error: str | None = None
+        self._just_wrote = False
 
     @property
     def can_write(self) -> bool:
@@ -47,6 +56,49 @@ class CoachViewModel(QObject):
         if self.selected_id not in [f.id for f in self.visible]:
             self.selected_id = self.visible[0].id if self.visible else None
         self.changed.emit()
+        self.run_engine()
+
+    # ----- moteur
+    def run_engine(self) -> None:
+        """Applique les fiches validées aux données et envoie les suggestions au téléphone (compte connecté).
+        Une écriture au plus par chargement : si des écarts persistent juste après, on s'arrête (pas de boucle)."""
+        ds = self.dataset
+        if ds is None:
+            self.candidates, self.engine_status = [], ""
+            self.engine_changed.emit()
+            return
+        try:
+            _facts, self.candidates = compute(ds, self.fiches, self.today or date.today())
+            self.engine_error = None
+        except Exception as e:  # une donnée inattendue ne doit pas casser l'écran
+            self.candidates, self.engine_error = [], f"Moteur : {e}"
+        validated = sum(f.status == "validee" for f in self.fiches)
+        n = len(self.candidates)
+        if self.engine_error:
+            self.engine_status = self.engine_error
+        elif not validated:
+            self.engine_status = "Valide des fiches pour que le coach commence à conseiller."
+        else:
+            self.engine_status = f"{validated} fiche{'s' if validated > 1 else ''} validée{'s' if validated > 1 else ''} · " \
+                                 f"{n} suggestion{'s' if n > 1 else ''} aujourd'hui"
+        existing = ds["suggestions"].to_dict("records") if len(ds["suggestions"]) else []
+        ins, up, de = reconcile(existing, self.candidates)
+        pending = bool(ins or up or de)
+        if pending and self.session.can_write and not self.engine_error:
+            if self._just_wrote:
+                self.engine_status += " · écarts persistants, envoi suspendu"
+                self._just_wrote = False
+            else:
+                self._just_wrote = True
+                self.engine_status += " · envoi au téléphone…"
+                self.session.write(lambda w: w.apply_suggestions(ins, up, de))
+        else:
+            self._just_wrote = False
+            if self.session.can_write and validated and not self.engine_error:
+                self.engine_status += " · à jour sur le téléphone"
+            elif validated and not self.session.can_write:
+                self.engine_status += " · aperçu (hors ligne)"
+        self.engine_changed.emit()
 
     def set_filter(self, i: int) -> None:
         self.filter = i

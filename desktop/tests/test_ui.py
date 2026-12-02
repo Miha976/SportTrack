@@ -111,7 +111,7 @@ class MemoryStore:
     """Base en mémoire qui sert à la fois de source de données et d'écrivain (remplace Supabase)."""
 
     def __init__(self):
-        self.rows = {"programs": [], "program_sessions": [], "goals": [], "goal_measurements": [], "workouts": [], "sleep_entries": [], "knowledge_reviews": []}
+        self.rows = {"programs": [], "program_sessions": [], "goals": [], "goal_measurements": [], "workouts": [], "sleep_entries": [], "knowledge_reviews": [], "suggestions": []}
 
     def load(self):
         return Dataset.from_rows({k: [dict(r) for r in v] for k, v in self.rows.items()}, "compte test")
@@ -184,6 +184,14 @@ class MemoryStore:
         else:
             next(r for r in self.rows["knowledge_reviews"] if r["id"] == rid).update(row)
         return rid
+
+    def apply_suggestions(self, ins, up, de):
+        self.writes = getattr(self, "writes", 0) + 1
+        self.rows["suggestions"] += [dict(r) for r in ins]
+        for u in up:
+            next(r for r in self.rows["suggestions"] if r["id"] == u["id"]).update(u)
+        self.rows["suggestions"] = [r for r in self.rows["suggestions"] if r["id"] not in de]
+        return len(ins) + len(up) + len(de)
 
     def delete_review(self, rid):
         self.rows["knowledge_reviews"] = [r for r in self.rows["knowledge_reviews"] if r["id"] != rid]
@@ -426,3 +434,32 @@ def test_coach_readonly_when_table_missing(app):
     win.group.button(5).click()
     page = win.pages.currentWidget()
     assert not page.ok.isEnabled() and "migration" in page.banner.text()
+
+
+def test_coach_engine_sends_suggestions(app):
+    from datetime import date
+    store = MemoryStore()
+    vm, win = logged_in(app, store, (1280, 900))
+    win.coach_vm.today = date(2026, 12, 2)
+    wait(app, lambda: len(win.coach_vm.fiches) == 18)
+    assert store.rows["suggestions"] == [] and "Valide des fiches" in win.coach_vm.engine_status
+    ante = next(f for f in win.coach_vm.fiches if f.id == "prev.antecedents")
+    win.coach_vm.decide(ante, "validee")
+    wait(app, lambda: len(store.rows["suggestions"]) == 1 and "à jour" in win.coach_vm.engine_status)
+    s0 = store.rows["suggestions"][0]
+    assert s0["source"] == "engine" and s0["status"] == "new" and s0["key"] == "engine.prev.antecedents:2026-12"
+    writes = store.writes
+    vm.reload()
+    wait(app, lambda: "à jour" in win.coach_vm.engine_status)
+    for _ in range(30):
+        app.processEvents()
+    assert store.writes == writes  # pas de réécriture quand rien ne change
+    # « Ignorer » sur le téléphone : la suggestion reste ignorée, pas recréée
+    s0["status"] = "dismissed"
+    vm.reload()
+    wait(app, lambda: "à jour" in win.coach_vm.engine_status)
+    assert len(store.rows["suggestions"]) == 1 and store.rows["suggestions"][0]["status"] == "dismissed"
+    # la condition disparaît (antécédent saisi) : rien à supprimer car ignorée ; une suggestion ouverte, elle, serait retirée
+    win.group.button(5).click()
+    page = win.pages.currentWidget()
+    assert page.engine_btn.isEnabled()

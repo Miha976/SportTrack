@@ -38,6 +38,7 @@ class Writer(Protocol):
     def insert_sleep(self, rows: list[dict]) -> int: ...
     def save_review(self, review_id: int | None, row: dict) -> int: ...
     def delete_review(self, review_id: int) -> None: ...
+    def apply_suggestions(self, inserts: list[dict], updates: list[dict], deletes: list[int]) -> int: ...
 
 
 class SupabaseWriter:
@@ -126,3 +127,14 @@ class SupabaseWriter:
 
     def delete_review(self, review_id: int) -> None:
         self._t("knowledge_reviews").delete().eq("id", review_id).execute()
+
+    # ----- suggestions du moteur
+    def apply_suggestions(self, inserts: list[dict], updates: list[dict], deletes: list[int]) -> int:
+        t = "suggestions"
+        if inserts:
+            self._t(t).insert(inserts).execute()
+        for u in updates:
+            self._t(t).update({k: v for k, v in u.items() if k != "id"}).eq("id", u["id"]).execute()
+        if deletes:
+            self._t(t).delete().in_("id", deletes).execute()
+        return len(inserts) + len(updates) + len(deletes)

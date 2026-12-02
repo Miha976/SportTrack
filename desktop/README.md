@@ -33,4 +33,5 @@ python -m pytest tests        # interface testée hors écran (QT_QPA_PLATFORM=o
 3. Programme : générateur (aperçu avant création), édition de la semaine type, activation, duplication ✅
 4. Objectifs (création, mesures, clôture auto) et import montre (GPX/TCX/FIT, sommeil CSV, détection des doublons) ✅
 5. Coach · fiches : relecture des fiches expertes (valider, rejeter, ajuster) ✅
-6. Moteur de suggestions (exécute les fiches validées, écrit dans la table `suggestions`, lue par le téléphone)
+6. Moteur de suggestions v1 : exécute les fiches validées à chaque chargement, envoie les suggestions au téléphone ✅
+7. Plus tard : moteur hébergé (VPS) pour réagir sans le PC, seuils ajustables, couche « coach » rédigée

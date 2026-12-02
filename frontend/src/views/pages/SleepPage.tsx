@@ -1,11 +1,8 @@
 import { IS_LOCAL } from '../../services/repositories'
 import { SuggestionsCard } from '../components/SuggestionsCard'
 import { useSuggestionsViewModel } from '../../viewmodels/useSuggestionsViewModel'
-import { useEffect } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
 import { UI_LITE } from '../../config/ui'
 import { addDays, todayISO } from '../../models/dates'
-import { consumeQuickAction } from '../components/QuickAdd'
 import { CheckCircle2, Coffee, Lightbulb, Pencil, Plus, Siren, Trash2 } from 'lucide-react'
 import type { SleepInsight } from '../../models/sleepInsights'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -28,13 +25,6 @@ const STAGES = [
 export function SleepPage() {
   const vm = useSleepViewModel()
   const sugg = useSuggestionsViewModel({ categories: ['sleep', 'recovery'], includeLow: true, refreshKey: vm.entries })
-  const loc = useLocation()
-  const nav = useNavigate()
-  useEffect(() => {
-    const a = consumeQuickAction(loc.state, () => nav(loc.pathname, { replace: true, state: null }))
-    if (a === 'night' || a === 'nap') vm.openCreate(a)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
   const s = vm.stats
   const f1 = (v: number | null) => (v === null ? '—' : v.toFixed(1))
 

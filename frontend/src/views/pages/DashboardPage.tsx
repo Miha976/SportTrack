@@ -6,7 +6,6 @@ import { useDashboardViewModel } from '../../viewmodels/useDashboardViewModel'
 import { useDataViewModel } from '../../viewmodels/useDataViewModel'
 import { UI_LITE } from '../../config/ui'
 import { PlannedSessionModal } from '../components/PlannedSessionModal'
-import { QuickAdd } from '../components/QuickAdd'
 import { SuggestionsCard } from '../components/SuggestionsCard'
 import { WellnessCard } from '../components/WellnessCard'
 import { useSuggestionsViewModel } from '../../viewmodels/useSuggestionsViewModel'
@@ -76,7 +75,6 @@ export function DashboardPage() {
           </div>
 
           <WellnessCard className="mt" onSaved={() => void vm.reload()} />
-          {UI_LITE && <QuickAdd />}
           <SuggestionsCard vm={sugg} sub="D’après tes nuits, ta forme et ta charge" className="mt" compact={UI_LITE} limit={2} />
 
           {!UI_LITE && <div className="grid g-4 mt">

@@ -3,10 +3,7 @@ import { catMeta, CATEGORIES, RPE_LABEL } from '../../models/catalog'
 import { fmtDate, fmtMinutes, fmtPace } from '../../models/dates'
 import type { Category, Workout } from '../../models/types'
 import { useSessionsViewModel } from '../../viewmodels/useSessionsViewModel'
-import { useEffect } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
 import { UI_LITE } from '../../config/ui'
-import { consumeQuickAction } from '../components/QuickAdd'
 import { MODULE_ICON } from '../layout/AppLayout'
 import { confirmThen } from '../components/confirm'
 import { Card, CategoryBadge, cssVars, Empty, ErrorBox, Field, Modal, ModulePage, NumInput, Skeleton } from '../components/ui'
@@ -16,12 +13,6 @@ type VM = ReturnType<typeof useSessionsViewModel>
 
 export function SessionsPage() {
   const vm = useSessionsViewModel()
-  const loc = useLocation()
-  const nav = useNavigate()
-  useEffect(() => {
-    if (consumeQuickAction(loc.state, () => nav(loc.pathname, { replace: true, state: null })) === 'workout') vm.openCreate()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
   return (
     <ModulePage module="sessions" icon={MODULE_ICON.sessions(16)} title="Journal des séances"
       subtitle="Tout ce que tu fais : séances perso, club, matchs. Le ressenti (RPE) sert à calculer ta charge d'entraînement."

@@ -1,7 +1,4 @@
-import { useEffect } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
 import { UI_LITE } from '../../config/ui'
-import { consumeQuickAction } from '../components/QuickAdd'
 import { Archive, CheckCircle2, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -18,15 +15,6 @@ const ACCENT = '#fbbf24'
 
 export function GoalsPage() {
   const vm = useGoalsViewModel()
-  const loc = useLocation()
-  const nav = useNavigate()
-  // Saisie rapide « Mesure » : place le curseur dans la première mesure manuelle.
-  useEffect(() => {
-    if (consumeQuickAction(loc.state, () => nav(loc.pathname, { replace: true, state: null })) === 'measure') {
-      setTimeout(() => (document.querySelector('.goal-measure input[type=number]') as HTMLInputElement | null)?.focus(), 400)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
   const tabs: { value: GoalTab; label: string }[] = [
     { value: 'active', label: `En cours (${vm.counts.active})` },
     { value: 'done', label: `Atteints (${vm.counts.done})` },
